@@ -1643,6 +1643,16 @@ body {
   opacity: 0.6;
   cursor: default;
 }
+.tr-holder.tr-inline {
+  display: inline-flex;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+.tr-toggle.tr-mini {
+  padding: 0 0.3rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
 .tr-page-banner {
   display: flex;
   align-items: center;

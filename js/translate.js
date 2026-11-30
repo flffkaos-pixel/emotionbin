@@ -227,9 +227,13 @@ function trApply(el, lang, translated) {
   el.dataset.trOriginal = original;
   el.dataset.trTranslated = translated;
 
+  // 댓글은 간결하게 (🌐 버튼만) — 본문은 배지 + 버튼
+  const compact = el.classList && el.classList.contains('comment-text');
   const holder = document.createElement('div');
-  holder.className = 'tr-holder';
-  holder.innerHTML = trControlsHtml(lang);
+  holder.className = compact ? 'tr-holder tr-inline' : 'tr-holder';
+  holder.innerHTML = compact
+    ? `<button type="button" class="tr-toggle tr-mini" title="${escapeHtml(t('translate-original'))}">🌐</button>`
+    : trControlsHtml(lang);
   el.after(holder);
 
   const toggle = holder.querySelector('.tr-toggle');
@@ -238,10 +242,12 @@ function trApply(el, lang, translated) {
   const paint = () => {
     if (showingTranslated) {
       el.textContent = translated;
-      toggle.textContent = t('translate-original');
+      toggle.textContent = compact ? '🌐' : t('translate-original');
+      toggle.title = t('translate-original');
     } else {
       el.textContent = original;
-      toggle.textContent = t('translate-action');
+      toggle.textContent = compact ? '🌐' : t('translate-action');
+      toggle.title = t('translate-action');
     }
   };
   paint();

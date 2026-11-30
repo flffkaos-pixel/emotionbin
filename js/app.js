@@ -553,7 +553,7 @@ function renderComments(item) {
     html += comments.map(c => `
       <div class=\"comment-item\">
         <span class=\"comment-anon\">${c.author ? escapeHtml(c.author) : escapeHtml(t('anon'))}</span>
-        <span class=\"comment-text\">${escapeHtml(c.text)}</span>
+        <span class=\"comment-text\" data-tr-text="${encodeURIComponent(c.text)}">${escapeHtml(c.text)}</span>
         <span class=\"comment-time\">${formatTime(c.timestamp)}</span>
       </div>
     `).join('');

@@ -108,6 +108,13 @@ const info = await evalExpr(`(() => {
     langCounts: Array.from(document.querySelectorAll('#feed-list [data-tr-id]')).reduce((acc, el) => {
       const s = el.dataset.trLang || 'none'; acc[s] = (acc[s] || 0) + 1; return acc;
     }, {}),
+    commentItems: document.querySelectorAll('#feed-list .comment-item').length,
+    commentTrIds: document.querySelectorAll('#feed-list .comment-text[data-tr-id]').length,
+    commentStates: Array.from(document.querySelectorAll('#feed-list .comment-text[data-tr-id]')).reduce((acc, el) => {
+      const s = el.dataset.trState || 'none'; acc[s] = (acc[s] || 0) + 1; return acc;
+    }, {}),
+    firstComment: q('#feed-list .comment-text') ? q('#feed-list .comment-text').textContent.trim().slice(0, 90) : null,
+    firstCommentTr: q('#feed-list .comment-text') ? q('#feed-list .comment-text').dataset.trState : null,
   };
 })()`);
 
