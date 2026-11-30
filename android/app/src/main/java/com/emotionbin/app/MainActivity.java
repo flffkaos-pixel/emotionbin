@@ -1,5 +1,7 @@
 package com.emotionbin.app;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -39,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String BANNER_ID = "ca-app-pub-1955893232253258/6745392770";
     private static final String INTERSTITIAL_ID = "ca-app-pub-1955893232253258/4261815186";
     private static final String NATIVE_ID = "ca-app-pub-1955893232253258/2582616018";
+    private static final String PACKAGE_NAME = "com.emotionbin.app";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -227,6 +230,27 @@ public class MainActivity extends AppCompatActivity {
                     feedAdContainer.setVisibility(View.GONE);
                     if (nativeAd != null) { nativeAd.destroy(); nativeAd = null; }
                 } catch (Throwable t) { }
+            });
+        }
+
+        // Google Play 리뷰 요청 — 검색 노출 신호(평점/리뷰) 확보용
+        @JavascriptInterface
+        public void openPlayReview() {
+            runOnUiThread(() -> {
+                // market:// 가 없으면(에뮬레이터 등) 웹 URL로 폴백
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("market://details?id=" + PACKAGE_NAME));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    MainActivity.this.startActivity(intent);
+                    return;
+                } catch (Throwable t) { /* 폴백 */ }
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://play.google.com/store/apps/details?id=" + PACKAGE_NAME));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    MainActivity.this.startActivity(intent);
+                } catch (Throwable t) { /* 못 열면 무시 */ }
             });
         }
     }

@@ -1853,6 +1853,85 @@ body {
 }
 .app-promo-close:hover { color: var(--neon-red); }
 
+/* ===== Google Play 리뷰 요청 ===== */
+.review-prompt {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1105;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(14, 14, 14, 0.97);
+  border: 1px solid rgba(57, 255, 20, 0.35);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.review-prompt.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.review-prompt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.review-prompt-title {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+.review-prompt-desc {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.review-prompt-btn {
+  flex-shrink: 0;
+  background: var(--neon-green);
+  color: #000;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.review-prompt-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 18px var(--shadow-green);
+}
+.review-prompt-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: color 0.2s;
+}
+.review-prompt-close:hover { color: var(--neon-red); }
+
+@media (max-width: 600px) {
+  .review-prompt { flex-direction: column; align-items: stretch; text-align: left; }
+  .review-prompt-btn { width: 100%; }
+}
+
 @media (max-width: 600px) {
   .app-promo { left: 10px; right: 10px; width: auto; bottom: 46px; }
   .app-promo-link { padding: 12px 32px 12px 12px; }

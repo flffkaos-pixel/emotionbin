@@ -112,6 +112,12 @@ const i18n = {
   'app-promo-cta': { ko: 'Google Play 다운로드', en: 'Get it on Google Play', ja: 'Google Play で入手', zh: '下载到 Google Play' },
   'footer-playstore': { ko: 'Google Play 앱', en: 'Google Play app', ja: 'Google Play アプリ', zh: 'Google Play 应用' },
 
+  // ── Google Play 리뷰 요청 ──
+  'review-title': { ko: '감정쓰레기통이 도움이 됐다면', en: 'If Emotion Trash Can helped you', ja: '感情ゴミ箱が役に立ったら', zh: '如果情绪垃圾桶帮到了你' },
+  'review-desc': { ko: 'Google Play에 짧은 리뷰 하나만 남겨주세요. 다음 사람에게 큰 도움이 됩니다', en: 'Please leave a short review on Google Play. It really helps the next person who needs it.', ja: 'Google Play に短いレビューを残して、次に困っている人の大きな助けになります。', zh: '请在 Google Play 上留一条简短评价，对下一个需要它的人会是很大的帮助。' },
+  'review-cta': { ko: '별점 남기기', en: 'Rate the app', ja: '評価する', zh: '去评分' },
+  'review-close-aria': { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭' },
+
   // ── 언어 설정 ──
   'lang-title': { ko: '언어', en: 'Language', ja: '言語', zh: '语言' },
   'lang-menu-aria': { ko: '언어 선택', en: 'Select language', ja: '言語を選択', zh: '选择语言' },

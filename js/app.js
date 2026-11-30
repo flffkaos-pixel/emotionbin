@@ -335,7 +335,57 @@ async function dumpEmotion() {
   if (privacy === 'public' && typeof getAIResponse === 'function') {
     getAIResponse(text, data.id, data.aiDelayMin);
   }
+  maybeAskReview();
   closeDumpModal();
+}
+
+// ===== Google Play 리뷰 요청 =====
+// Play 검색 순위의 핵심 신호(리뷰/평점)를 확보하기 위한 요청.
+// 앱 안에서만 노출 (Play 리뷰는 앱에서만 가능), 감정 3개 버린 뒤 1회만.
+const REVIEW_PROMPT_KEY = 'eb_review_prompted';
+const REVIEW_DUMP_KEY = 'eb_dump_count';
+const PLAY_PACKAGE = 'com.emotionbin.app';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=' + PLAY_PACKAGE;
+
+function hideReviewPrompt() {
+  const el = document.getElementById('review-prompt');
+  if (!el) return;
+  el.classList.remove('show');
+  setTimeout(() => { el.hidden = true; }, 500);
+}
+
+function maybeAskReview() {
+  const bridge = window.AndroidBridge;
+  const inApp = !!(bridge && typeof bridge.openPlayReview === 'function');
+  if (!inApp) return;
+
+  let count = 0;
+  try {
+    if (localStorage.getItem(REVIEW_PROMPT_KEY) === '1') return;
+    count = (parseInt(localStorage.getItem(REVIEW_DUMP_KEY) || '0', 10) || 0) + 1;
+    localStorage.setItem(REVIEW_DUMP_KEY, String(count));
+  } catch (e) { return; }
+  if (count < 3) return;
+
+  const el = document.getElementById('review-prompt');
+  if (!el || !el.hidden) return;
+  el.hidden = false;
+  setTimeout(() => el.classList.add('show'), 600);
+
+  const btn = document.getElementById('review-prompt-btn');
+  if (btn) btn.addEventListener('click', () => {
+    try { localStorage.setItem(REVIEW_PROMPT_KEY, '1'); } catch (e) {}
+    try { bridge.openPlayReview(); } catch (e) {
+      try { window.open(PLAY_STORE_URL, '_blank'); } catch (e2) {}
+    }
+    hideReviewPrompt();
+  });
+
+  const close = el.querySelector('.review-prompt-close');
+  if (close) close.addEventListener('click', () => {
+    try { localStorage.setItem(REVIEW_PROMPT_KEY, '1'); } catch (e) {}
+    hideReviewPrompt();
+  });
 }
 
 function resetForm() {
