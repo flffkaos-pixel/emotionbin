@@ -97,6 +97,14 @@ const i18n = {
 
   // ── 푸터/앱 배너 ──
   'footer-brand': { ko: '🗑️ 감정쓰레기통', en: '🗑️ Emotional Trash Can', ja: '🗑️ 感情ゴミ箱', zh: '🗑️ 情绪垃圾桶' },
+  // 상단 로고 · 로딩 화면 브랜드명 (영문 검색 유입 유지를 위해 브랜드를 영문으로 노출)
+  'nav-brand': { ko: '감정<span class="neon">쓰레기통</span>', en: 'Emotion<span class="neon"> Trash Can</span>', ja: '感情<span class="neon">ゴミ箱</span>', zh: '情绪<span class="neon">垃圾桶</span>' },
+  'loader-brand': {
+    ko: '감정쓰레기통<br><span>당신의 모든 감정을 여기에 버리세요</span>',
+    en: 'Emotion Trash Can<br><span>Throw every feeling away here</span>',
+    ja: '感情ゴミ箱<br><span>気持ちをここに投げ捨てよう</span>',
+    zh: '情绪垃圾桶<br><span>把你的情绪丢到这里</span>',
+  },
   'footer-desc': { ko: '익명으로 감정을 배출하고 3D 쓰레기산으로 시각화하는 서비스. 계정 없이 무료.', en: 'Anonymous emotional dumping visualized as a 3D trash mountain. Free, no account needed.', ja: '匿名で感情を排出し3Dゴミの山として可視化するサービス。アカウント不要で無料。', zh: '匿名倾倒情绪并以 3D 垃圾山呈现。免费，无需账号。' },
   'footer-quick': { ko: '바로가기', en: 'Quick Links', ja: 'クイックリンク', zh: '快速链接' },
   'footer-info': { ko: '정보', en: 'Info', ja: '情報', zh: '信息' },

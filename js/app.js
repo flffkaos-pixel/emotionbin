@@ -994,6 +994,8 @@ if ('serviceWorker' in navigator) {
   const KEY = 'appPromoDismissedAt';
   const el = document.getElementById('app-promo');
   if (!el) return;
+  // 앱 안에서는 "Google Play 다운로드" 배너가 불필요 (이미 앱을 쓰는 중)
+  if (window.AndroidBridge) return;
   let at = 0;
   try { at = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
   if (Date.now() - at < 7 * 86400000) return;

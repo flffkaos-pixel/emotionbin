@@ -317,12 +317,44 @@ La interfaz sigue el idioma de tu teléfono automáticamente: coreano, inglés, 
 - 앱에서 감정 3개 버린 사용자에게 "평가 부탁" 요청
 - 리뷰 1개만 있어도 검색 노출이 눈에 띄게 달라집니다
 
-### STEP 6 — 스크린샷 / 피처그래픽
-`store/feature-graphic-1024x500.png` 에 **영문 문구가 들어 있는지** 확인하세요.
-영문 유저에게는 영문 그래픽이 클릭률이 훨씬 높습니다. (필요하시면 바로 만들어 드립니다)
+### STEP 6 — 스크린샷 / 피처그래픽 ⭐ **바로 올릴 수 있는 파일이 준비돼 있음**
+
+| 용도 | 파일 | 규격 |
+|---|---|---|
+| Feature graphic (영문) | `store/feature-graphic-en-1024x500.png` | 1024×500 |
+| Feature graphic (한글, 기존) | `store/feature-graphic-1024x500.png` | 1024×500 |
+| Phone screenshots (영문) | `store/play-screenshots/01-mountain.png` … `05-top10.png` | 1080×1920 |
+
+스크린샷 내용:
+1. `01-mountain.png` — 3D 감정 쓰레기산 메인 (영문 UI)
+2. `02-write.png` — 감정 쓰기 모달 (12개 감정 태그 · 공개/비공개)
+3. `03-feed.png` — 공개 피드 (다른 언어 글이 **"Translated" 배지 + "Show original"** 로 표시되는 모습 = 차별점)
+4. `04-language.png` — 상단 언어 메뉴 (자동/한국어/English/日本語/中文 + 자동 번역 옵션)
+5. `05-top10.png` — 오늘의 TOP 10
+
+> 스크린샷은 이미 **영문 UI**로 캡처되어 있습니다. (재생성: `node tools/marketing/capture_play_screenshots.mjs`)
+> 기본 리스팅(한국어)에는 한글 스크린샷을, 영어 리스팅에는 위 영문 스크린샷을 올리면 됩니다.
+> Play는 리스팅별로 스크린샷을 따로 관리하므로 두 벌을 모두 올리는 게 좋습니다.
 
 ### STEP 7 — What's new (릴리스 노트) 영문
 아래 9절의 영문 릴리스 노트를 그대로 사용하세요.
+
+---
+
+## 6.5 업로드 준비 완료된 앱 파일 (v21)
+
+| 파일 | 설명 |
+|---|---|
+| `dist/v21/bundle/release/app-release.aab` | **Play Console 업로드용 AAB** (versionCode 21 / 1.2.5) |
+| `dist/v21/apk/release/app-release.apk` | 에뮬레이터/직접 설치용 APK |
+
+- 서명키: 기존 v18 AAB와 **동일** (SHA1 `81:B0:5C:A4:C5:9F:64:7E:46:1E:AF:4F:75:6A:B5:18:7F:F6:40:77`) → Play 업로드키 불일치 오류 없음
+- 포함 기능: `openPlayReview()` 브리지(앱 내 리뷰 요청), 앱 이름 현지화(en/ja/zh)
+- GitHub Actions가 `secrets.KEYSTORE_BASE64` 로 서명해서 매 push마다 `Build App` 아티팩트를 생성합니다.
+  → 새 빌드 필요 시: push 후 `gh run download <run-id> -n emotionbin-app -D dist/vXX`
+
+업로드 순서: `Grow users > Release > Testing > Internal testing` 또는 `Production > Create new release` →
+`Upload artifact` → AAB 선택 → **Release notes**에 9절 영문 텍스트 → `Start rollout to Production` (또는 Internal testing 먼저 검증)
 
 ---
 
@@ -355,5 +387,6 @@ Play 순위 신호는 리뷰 · 설치 · 재방문率입니다. 지금 리뷰 0
 ```
 • The app now speaks your language — the interface follows your phone language (Korean, English, Japanese, Chinese) automatically.
 • Posts written in another language are now translated into yours, with a one-tap "show original" button.
+• New in-app "Rate us on Google Play" prompt — your review helps someone else find a safe place to vent.
 • Performance and stability improvements.
 ```
