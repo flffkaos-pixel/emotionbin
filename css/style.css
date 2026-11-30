@@ -1331,6 +1331,18 @@ body {
     display: flex;
   }
 
+  .nav-right {
+    gap: 0.4rem;
+  }
+  .lang-trigger {
+    padding: 0.32rem 0.6rem;
+    font-size: 0.75rem;
+  }
+  .lang-dropdown {
+    right: -54px;
+    min-width: 210px;
+  }
+
   .nav-links {
     display: none;
     position: fixed;
@@ -1555,50 +1567,135 @@ body {
   color: var(--text-dim);
 }
 
-/* ===== 언어 스위처 ===== */
-.lang-switcher {
+/* ===== 언어 스위처 (상단 메뉴바 드롭다운) ===== */
+.nav-right {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  justify-content: center;
-  margin: 0.4rem 0 0.6rem;
+  align-items: center;
+  gap: 0.6rem;
 }
-.lang-btn {
-  background: transparent;
+.lang-menu {
+  position: relative;
+}
+.lang-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-color);
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  padding: 0.25rem 0.6rem;
+  color: var(--text-secondary);
   border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: inherit;
+  white-space: nowrap;
 }
-.lang-btn:hover {
+.lang-trigger:hover {
   color: var(--neon-green);
   border-color: var(--neon-green);
 }
-.lang-btn.active {
+.lang-trigger.open {
+  color: #0a0a0a;
+  background: var(--neon-green);
+  border-color: var(--neon-green);
+}
+.lang-trigger.auto .lang-trigger-icon {
+  filter: drop-shadow(0 0 6px var(--shadow-green));
+}
+.lang-trigger-text {
+  font-weight: 600;
+}
+.lang-caret {
+  font-size: 0.55rem;
+  opacity: 0.65;
+}
+.lang-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 236px;
+  max-width: 82vw;
+  background: rgba(12, 12, 12, 0.98);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.6rem;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(20px);
+  display: none;
+  z-index: 1100;
+  text-align: left;
+}
+.lang-menu.open .lang-dropdown {
+  display: block;
+  animation: langDropIn 0.16s ease;
+}
+@keyframes langDropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lang-dropdown-title {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  margin: 0 0 0.45rem 0.35rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lang-dropdown .lang-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.42rem 0.7rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.8rem;
+}
+.lang-dropdown .lang-btn.active {
   color: #0a0a0a;
   background: var(--neon-green);
   border-color: var(--neon-green);
   font-weight: 700;
 }
+.lang-sep {
+  height: 1px;
+  background: var(--border-color);
+  margin: 0.5rem 0.2rem;
+}
 .tr-option {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   font-size: 0.75rem;
   color: var(--text-dim);
   cursor: pointer;
+}
+.lang-dropdown .tr-option {
+  display: flex;
+  width: 100%;
+  padding: 0.25rem 0.35rem;
+  color: var(--text-secondary);
 }
 .tr-option input {
   accent-color: var(--neon-green);
 }
 .lang-hint {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   line-height: 1.5;
-  margin: 0.35rem 0 0;
+  margin: 0.3rem 0 0;
+  color: var(--text-dim);
+}
+.lang-dropdown .lang-hint {
+  padding: 0 0.35rem;
+}
+
+/* 정보 페이지 상단 고정 언어 버튼 */
+.page-lang-menu {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 1200;
+}
+.page-lang-menu .lang-dropdown {
+  z-index: 1201;
 }
 
 /* ===== 자동 번역 표시 ===== */

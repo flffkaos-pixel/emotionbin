@@ -92,8 +92,8 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
 
-  <link rel="stylesheet" href="css/style.css?v=18">
-  <link rel="preload" as="style" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="preload" as="style" href="css/style.css?v=19">
   <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Nanum+Gothic+Coding&display=swap" rel="stylesheet">
 
@@ -386,12 +386,36 @@
         <span class="logo-icon" aria-hidden="true">🗑️</span>
         <span class="logo-text">감정<span class="neon">쓰레기통</span></span>
       </div>
-      <button class="nav-hamburger" onclick="toggleMobileNav()" aria-label="메뉴 열기" data-i18n-aria="nav-menu-aria"><span class="hb-line"></span><span class="hb-line"></span><span class="hb-line"></span></button>
       <div class="nav-links" id="nav-links" role="tablist">
         <a href="#section-mountain" onclick="showSection('mountain');closeMobileNav()" class="nav-link active" role="tab" aria-selected="true" data-i18n="nav-trash-mountain">쓰레기산</a>
         <a href="#section-feed" onclick="showSection('feed');closeMobileNav()" class="nav-link" role="tab" data-i18n="nav-public-feed">공개 피드</a>
         <a href="#section-top10" onclick="showSection('top10');closeMobileNav()" class="nav-link" role="tab" data-i18n="nav-top10">최악의 TOP 10</a>
         <a href="#section-mytrash" onclick="showSection('mytrash');closeMobileNav()" class="nav-link" role="tab" data-i18n="nav-my-trash">내 쓰레기통</a>
+      </div>
+      <div class="nav-right">
+        <div class="lang-menu" id="lang-menu">
+          <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택" data-i18n-aria="lang-menu-aria">
+            <span class="lang-trigger-icon" aria-hidden="true">🌐</span>
+            <span class="lang-trigger-text" id="lang-trigger-text">한국어</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="lang-dropdown" id="lang-dropdown" role="menu">
+            <p class="lang-dropdown-title" data-i18n="lang-title">언어</p>
+            <button type="button" class="lang-btn" data-lang-btn="auto" role="menuitemradio" aria-checked="false" aria-pressed="false">🌐 <span data-i18n="lang-auto">자동 (브라우저 설정)</span></button>
+            <button type="button" class="lang-btn" data-lang-btn="ko" role="menuitemradio" aria-checked="false" aria-pressed="false">한국어</button>
+            <button type="button" class="lang-btn" data-lang-btn="en" role="menuitemradio" aria-checked="false" aria-pressed="false">English</button>
+            <button type="button" class="lang-btn" data-lang-btn="ja" role="menuitemradio" aria-checked="false" aria-pressed="false">日本語</button>
+            <button type="button" class="lang-btn" data-lang-btn="zh" role="menuitemradio" aria-checked="false" aria-pressed="false">中文</button>
+            <div class="lang-sep"></div>
+            <label class="tr-option">
+              <input type="checkbox" id="auto-translate-toggle" checked>
+              <span data-i18n="translate-auto-label">다른 언어 글 자동 번역</span>
+            </label>
+            <p class="lang-hint" data-i18n="lang-auto-hint">브라우저 언어 설정에 맞춰 자동으로 전환됩니다</p>
+            <p class="lang-hint" data-i18n="translate-auto-hint">내 언어로 쓰인 글은 내 언어(또는 브라우저 언어)로 자동 번역됩니다</p>
+          </div>
+        </div>
+        <button class="nav-hamburger" onclick="toggleMobileNav()" aria-label="메뉴 열기" data-i18n-aria="nav-menu-aria"><span class="hb-line"></span><span class="hb-line"></span><span class="hb-line"></span></button>
       </div>
     </nav>
   </header>
@@ -612,22 +636,6 @@
           </div>
         </div>
         <div class="footer-section">
-          <h4 class="footer-heading" data-i18n="lang-title">언어</h4>
-          <div class="lang-switcher" role="group" aria-label="Language">
-            <button type="button" class="lang-btn" data-lang-btn="auto" aria-pressed="false">🌐 <span data-i18n="lang-auto">자동 (브라우저 설정)</span></button>
-            <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="false">한국어</button>
-            <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">English</button>
-            <button type="button" class="lang-btn" data-lang-btn="ja" aria-pressed="false">日本語</button>
-            <button type="button" class="lang-btn" data-lang-btn="zh" aria-pressed="false">中文</button>
-          </div>
-          <label class="tr-option">
-            <input type="checkbox" id="auto-translate-toggle" checked>
-            <span data-i18n="translate-auto-label">다른 언어 글 자동 번역</span>
-          </label>
-          <p class="footer-desc lang-hint" data-i18n="lang-auto-hint">브라우저 언어 설정에 맞춰 자동으로 전환됩니다</p>
-          <p class="footer-desc lang-hint" data-i18n="translate-auto-hint">내 언어로 쓰인 글은 내 언어(또는 브라우저 언어)로 자동 번역됩니다</p>
-        </div>
-        <div class="footer-section">
           <h4 class="footer-heading" data-i18n="footer-quick">바로가기</h4>
           <div class="footer-links">
             <a href="#" onclick="showSection('mountain')" data-i18n="nav-trash-mountain">쓰레기산</a>
@@ -650,7 +658,7 @@
     }
   }
   </script>
-  <script src="js/lang.js?v=4"></script>
+  <script src="js/lang.js?v=5"></script>
   <script src="js/translate.js?v=2" defer></script>
   <script type="module" src="js/supabase-db.js?v=3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>

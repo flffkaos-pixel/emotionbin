@@ -31,8 +31,48 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid #eaecef;font-size:.
 <!-- AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1955893232253258" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-1955893232253258">
+<style>
+.lang-menu{position:fixed;top:14px;right:14px;z-index:1200}
+.lang-trigger{display:flex;align-items:center;gap:.35rem;background:#fff;border:1px solid #d0d7de;color:#24292f;border-radius:999px;padding:.35rem .75rem;font-size:.8rem;font-family:inherit;cursor:pointer}
+.lang-trigger:hover{border-color:#0969da;color:#0969da}
+.lang-trigger.open{background:#0969da;border-color:#0969da;color:#fff}
+.lang-trigger-text{font-weight:600}
+.lang-caret{font-size:.55rem;opacity:.65}
+.lang-dropdown{position:absolute;top:calc(100% + 10px);right:0;min-width:236px;max-width:82vw;background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:.6rem;box-shadow:0 14px 44px rgba(0,0,0,.18);display:none;z-index:1201;text-align:left}
+.lang-menu.open .lang-dropdown{display:block}
+.lang-dropdown-title{font-size:.68rem;color:#666;margin:0 0 .45rem .35rem;letter-spacing:.08em;text-transform:uppercase}
+.lang-btn{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d0d7de;color:#24292f;font-size:.8rem;padding:.42rem .7rem;margin-bottom:.15rem;border-radius:999px;cursor:pointer;font-family:inherit}
+.lang-btn:hover{border-color:#0969da;color:#0969da}
+.lang-btn.active{background:#0969da;border-color:#0969da;color:#fff;font-weight:700}
+.lang-sep{height:1px;background:#eaecef;margin:.5rem .2rem}
+.tr-option{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:#57606a;cursor:pointer;padding:.25rem .35rem}
+.tr-option input{accent-color:#0969da}
+.lang-hint{font-size:.66rem;line-height:1.5;margin:.3rem 0 0;color:#666;padding:0 .35rem}
+</style>
 </head>
 <body>
+<div class="lang-menu page-lang-menu" id="lang-menu">
+  <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택" data-i18n-aria="lang-menu-aria">
+    <span class="lang-trigger-icon" aria-hidden="true">🌐</span>
+    <span class="lang-trigger-text" id="lang-trigger-text">한국어</span>
+    <span class="lang-caret" aria-hidden="true">▾</span>
+  </button>
+  <div class="lang-dropdown" id="lang-dropdown" role="menu">
+    <p class="lang-dropdown-title" data-i18n="lang-title">언어</p>
+    <button type="button" class="lang-btn" data-lang-btn="auto" role="menuitemradio" aria-checked="false" aria-pressed="false">🌐 <span data-i18n="lang-auto">자동 (브라우저 설정)</span></button>
+    <button type="button" class="lang-btn" data-lang-btn="ko" role="menuitemradio" aria-checked="false" aria-pressed="false">한국어</button>
+    <button type="button" class="lang-btn" data-lang-btn="en" role="menuitemradio" aria-checked="false" aria-pressed="false">English</button>
+    <button type="button" class="lang-btn" data-lang-btn="ja" role="menuitemradio" aria-checked="false" aria-pressed="false">日本語</button>
+    <button type="button" class="lang-btn" data-lang-btn="zh" role="menuitemradio" aria-checked="false" aria-pressed="false">中文</button>
+    <div class="lang-sep"></div>
+    <label class="tr-option">
+      <input type="checkbox" id="auto-translate-toggle" checked>
+      <span data-i18n="translate-auto-label">다른 언어 글 자동 번역</span>
+    </label>
+    <p class="lang-hint" data-i18n="lang-auto-hint">브라우저 언어 설정에 맞춰 자동으로 전환됩니다</p>
+  </div>
+</div>
+
 <div class="wrap">
 <h1>감정 비우기 가이드: 마음을 밖으로 꺼내놓는 힘</h1>
 <p class="updated">익명으로 마음껏 버리고, 3D 시각화로 배출을 눈으로 확인하세요</p>
@@ -66,8 +106,8 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid #eaecef;font-size:.
 <a class="back" href="./">&#8592; Back to site</a>
 <footer>&copy; 2026 &middot; <a href="index.html">Home</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="privacy-policy.html">Privacy</a></footer>
 </div>
-<script src="js/lang.js?v=4"></script>
-<script src="js/translate.js?v=1" defer></script>
+<script src="js/lang.js?v=5"></script>
+<script src="js/translate.js?v=2" defer></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof applyLanguage === 'function') applyLanguage();

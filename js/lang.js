@@ -7,7 +7,6 @@ const SUPPORTED_LANGS = ['ko', 'en', 'ja', 'zh'];
 const LANG_LABELS = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文' };
 const LANG_HTML_LANG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN' };
 const LANG_STORE_KEY = 'eb_lang';
-
 // 'ko-KR' → 'ko', 'zh-Hant-TW' → 'zh' 등 정규화
 function normalizeLangCode(code) {
   if (!code) return null;
@@ -115,6 +114,7 @@ const i18n = {
 
   // ── 언어 설정 ──
   'lang-title': { ko: '언어', en: 'Language', ja: '言語', zh: '语言' },
+  'lang-menu-aria': { ko: '언어 선택', en: 'Select language', ja: '言語を選択', zh: '选择语言' },
   'lang-auto': { ko: '자동 (브라우저 설정)', en: 'Auto (browser)', ja: '自動 (ブラウザ設定)', zh: '自动（跟随浏览器）' },
   'lang-auto-hint': { ko: '브라우저 언어 설정에 맞춰 자동으로 전환됩니다', en: 'Automatically follows your browser language setting', ja: 'ブラウザの言語設定に合わせて自動で切り替わります', zh: '自动跟随浏览器的语言设置' },
   'lang-ko': { ko: '한국어', en: '한국어', ja: '한국어', zh: '한국어' },
@@ -307,7 +307,17 @@ function applyLanguage() {
     const on = btn.dataset.langBtn === current;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-checked', String(on));
   });
+
+  // 상단 메뉴바 언어 트리거 표시
+  const trig = document.getElementById('lang-trigger');
+  if (trig) {
+    const txt = document.getElementById('lang-trigger-text');
+    if (txt) txt.textContent = LANG_LABELS[LANG] || LANG.toUpperCase();
+    trig.classList.toggle('auto', LANG_AUTO);
+    trig.title = LANG_AUTO ? t('lang-auto-hint') : (LANG_LABELS[LANG] || LANG);
+  }
 
   // 동적으로 그려진 부분 다시 렌더
   if (typeof renderFeed === 'function') renderFeed();
@@ -334,10 +344,43 @@ function setLang(code) {
   }
 }
 
+// 언어 메뉴 열기/닫기 (상단 메뉴바 드롭다운)
+function toggleLangMenu(force) {
+  const menu = document.getElementById('lang-menu');
+  if (!menu) return;
+  const open = force !== undefined ? force : !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  const trig = document.getElementById('lang-trigger');
+  if (trig) {
+    trig.classList.toggle('open', open);
+    trig.setAttribute('aria-expanded', String(open));
+  }
+}
+
 // 언어 버튼 클릭 처리 (문서 위에서 한 번만 등록)
 document.addEventListener('click', (e) => {
+  // 1) 트리거 버튼 → 드롭다운 토글
+  const trig = e.target.closest && e.target.closest('#lang-trigger');
+  if (trig) {
+    e.preventDefault();
+    toggleLangMenu();
+    return;
+  }
+  // 2) 메뉴 바깥 클릭 → 닫기
+  const menu = document.getElementById('lang-menu');
+  if (menu && menu.classList.contains('open') && !menu.contains(e.target)) {
+    toggleLangMenu(false);
+    return;
+  }
+  // 3) 언어 선택 → 적용 후 닫기
   const btn = e.target.closest && e.target.closest('[data-lang-btn]');
   if (!btn) return;
   e.preventDefault();
   setLang(btn.dataset.langBtn);
+  toggleLangMenu(false);
+});
+
+// ESC로 닫기
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleLangMenu(false);
 });
