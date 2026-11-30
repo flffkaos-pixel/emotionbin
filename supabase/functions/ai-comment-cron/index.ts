@@ -19,9 +19,36 @@ const SYSTEM = `너는 '감정쓰레기통' 앱의 단짝 친구다. 사용자�
 절대 금지:
 - 비슷한 댓글 반복 — 매번 다른 표현으로 새로 창작할 것
 - 특정인 비난·저격·죽음 기원·폭력 조장에 동조하거나 반복하지 않는다. 사용자가 특정인을 저격하면 그 사람을 언급하지 말고 '그런 마음이 들 만큼 힘들었구나'처럼 사용자의 감정 자체에만 공감한다
-- 욕설 사용
+- 욕설 사용 — 사용자의 글에 욕설이 있어도 절대 옮기지 않고, 비속어는 표현하지 않는다
 
 형식: 반드시 한국어 반말 2문장만. 분석·조언·설명 금지. 다른 언어 혼용 금지.`;
+
+// 욕설 → 동물 이모지 정화 (서버에서도 보장 — 어떤 경로로 들어와도 이모지로 바뀐다)
+const PROFANITY_WORDS = [
+  "개새끼", "개세끼", "개색끼", "개새낀", "씹새끼", "씹새야", "씹새끼야", "뒤져버리",
+  "뒤질래", "미친새끼", "미친놈", "미친년", "한남", "새끼야", "새끼", "쌍놈", "쌍년",
+  "썅년", "썅", "씨발", "시발", "씨벌", "시벌", "씨팔", "시팔", "씨바", "병신",
+  "느금마", "느금", "애미", "애비", "엠창", "미췬", "좆같", "ㅈ같", "좆까", "지랄",
+  "지럴", "뒤져", "뒤질", "씹새", "씨부", "꺼져",
+  "보지마", "보지", "창녀", "창난", "창남", "좆을", "좆아", "좆만", "좆", "ㅈㅈ", "ㅂㅈ",
+  "ㅅㅂ", "ㅂㅅ", "ㅅㄲ", "ㅈㄴ", "ㅁㅊ", "씹",
+  "fuck", "shit", "bitch", "whore", "fucker",
+];
+const ANIMAL_EMOJIS = ["🐶", "🐱", "🐻", "🐰", "🦊", "🐼", "🐹", "🦁"];
+const PROFANITY_RE = new RegExp(
+  "(" +
+    PROFANITY_WORDS.slice()
+      .sort((a, b) => b.length - a.length)
+      .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|") +
+    ")",
+  "gi"
+);
+function sanitizeProfanity(text: string): string {
+  if (!text) return text;
+  let i = 0;
+  return String(text).replace(PROFANITY_RE, () => ANIMAL_EMOJIS[i++ % ANIMAL_EMOJIS.length]);
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -91,7 +118,7 @@ async function addComment(postId, text) {
   });
   const rows = await r.json();
   const existing = rows?.[0]?.comments ?? [];
-  const comment = { text: text.slice(0, 300), timestamp: Date.now(), author: "🤖 AI" };
+  const comment = { text: sanitizeProfanity(text).slice(0, 300), timestamp: Date.now(), author: "🤖 AI" };
   await fetch(`${SB_URL}/rest/v1/public_posts?id=eq.${postId}`, {
     method: "PATCH",
     headers: {

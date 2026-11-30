@@ -187,6 +187,22 @@ document.getElementById('emotion-text').addEventListener('input', () => {
   updateTrashPreview(len);
 });
 
+// 감정 작성창에 실시간 욕설→이모지 치환 (입력하는 순간에도 욕설이 안 보이게)
+document.addEventListener('DOMContentLoaded', () => {
+  bindProfanityLiveFilter(document.getElementById('emotion-text'));
+});
+if (document.readyState !== 'loading') {
+  bindProfanityLiveFilter(document.getElementById('emotion-text'));
+}
+
+// 댓글 입력칸(동적으로 생성됨)에도 실시간 치환 적용
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el && el.classList && el.classList.contains('comment-input')) {
+    liveFilterProfanity(el);
+  }
+}, true);
+
 function getTrashTypeByLength(len) {
   if (len <= 50) return { icon: '🥫', label: '캔' };
   if (len <= 200) return { icon: '📦', label: '박스' };
@@ -720,6 +736,8 @@ const PROFANITY_WORDS = [
   '개새끼','개세끼','개색끼','개새낀','씹새끼','씹새야','씹새끼야','뒤져버리','뒤질래','미친새끼','미친놈','미친년','한남',
   '새끼야','새끼','쌍놈','쌍년','썅년','썅','씨발','시발','씨벌','시벌','씨팔','시팔','씨바','병신','느금마','느금',
   '애미','애비','엠창','미췬','좆같','ㅈ같','좆까','지랄','지럴','뒤져','뒤질','씹새','씨부','꺼져',
+  // 성기어·성욕 관련 욕설
+  '보지마','보지','창녀','창난','창남','좆을','좆아','좆만','좆','ㅈㅈ','ㅂㅈ',
   'ㅅㅂ','ㅂㅅ','ㅅㄲ','ㅈㄴ','ㅁㅊ','씹',
   'fuck','shit','bitch','whore','fucker'
 ].map(w => w.trim()).filter(Boolean);
@@ -738,6 +756,52 @@ function filterProfanity(text) {
   if (!text) return text;
   let i = 0;
   return String(text).replace(PROFANITY_RE, () => ANIMAL_EMOJIS[i++ % ANIMAL_EMOJIS.length]);
+}
+
+// 입력 중(타이핑)에도 욕설이 화면에 남지 않게 — 커서 위치까지 보정해서 즉시 이모지로 치환
+function applyProfanityFilter(text, caret) {
+  const src = String(text || '');
+  const pos = typeof caret === 'number' ? caret : src.length;
+  let out = '';
+  let last = 0;
+  let delta = 0;
+  let i = 0;
+  let newCaret = null;
+  PROFANITY_RE.lastIndex = 0;
+  let m;
+  while ((m = PROFANITY_RE.exec(src)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    out += src.slice(last, start);
+    const emoji = ANIMAL_EMOJIS[i++ % ANIMAL_EMOJIS.length];
+    out += emoji;
+    if (newCaret === null) {
+      if (pos <= start) newCaret = pos + delta;  // 캐럿이 이 단어 앞 → 앞선 치환만 반영
+      else newCaret = out.length;                 // 캐럿이 단어 안/뒤 → 이모지 바로 뒤
+    }
+    delta += emoji.length - m[0].length;
+    last = end;
+  }
+  if (i === 0) return { text: src, caret: pos };
+  out += src.slice(last);
+  if (newCaret === null) newCaret = pos + delta;
+  return { text: out, caret: Math.max(0, Math.min(out.length, newCaret)) };
+}
+
+// 입력창에 실시간 욕설 치환 연결 (감정 작성 + 댓글)
+function liveFilterProfanity(el) {
+  if (!el) return;
+  const r = applyProfanityFilter(el.value, el.selectionStart);
+  if (r.text !== el.value) {
+    el.value = r.text;
+    try { el.setSelectionRange(r.caret, r.caret); } catch (e) {}
+  }
+}
+
+function bindProfanityLiveFilter(el) {
+  if (!el || el.__profanityBound) return;
+  el.__profanityBound = true;
+  el.addEventListener('input', () => liveFilterProfanity(el));
 }
 
 function escapeHtml(text) {
