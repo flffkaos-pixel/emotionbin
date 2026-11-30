@@ -66,5 +66,14 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid #eaecef;font-size:.
 <a class="back" href="./">&#8592; Back to site</a>
 <footer>&copy; 2026 &middot; <a href="index.html">Home</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="privacy-policy.html">Privacy</a></footer>
 </div>
+<script src="js/lang.js?v=4"></script>
+<script src="js/translate.js?v=1" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof applyLanguage === 'function') applyLanguage();
+    var c = document.querySelector('.page-wrap') || document.querySelector('main') || document.body;
+    if (typeof autoTranslatePage === 'function') autoTranslatePage(c);
+  });
+</script>
 </body>
 </html>

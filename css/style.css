@@ -1555,6 +1555,108 @@ body {
   color: var(--text-dim);
 }
 
+/* ===== 언어 스위처 ===== */
+.lang-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  margin: 0.4rem 0 0.6rem;
+}
+.lang-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.lang-btn:hover {
+  color: var(--neon-green);
+  border-color: var(--neon-green);
+}
+.lang-btn.active {
+  color: #0a0a0a;
+  background: var(--neon-green);
+  border-color: var(--neon-green);
+  font-weight: 700;
+}
+.tr-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.tr-option input {
+  accent-color: var(--neon-green);
+}
+.lang-hint {
+  font-size: 0.68rem;
+  line-height: 1.5;
+  margin: 0.35rem 0 0;
+}
+
+/* ===== 자동 번역 표시 ===== */
+.tr-holder {
+  margin-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.tr-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.tr-badge {
+  font-size: 0.68rem;
+  color: var(--neon-green);
+  border: 1px solid rgba(57, 255, 20, 0.35);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+.tr-toggle,
+.tr-manual {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.tr-toggle:hover,
+.tr-manual:hover {
+  color: var(--neon-green);
+  border-color: var(--neon-green);
+}
+.tr-manual:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tr-page-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  background: rgba(57, 255, 20, 0.08);
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 
 
 /* AI 반응 */

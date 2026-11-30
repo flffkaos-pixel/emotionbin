@@ -381,12 +381,12 @@
   </div>
 
   <header role="banner">
-    <nav id="navbar" role="navigation" aria-label="메인 내비게이션">
-      <div class="nav-logo" onclick="scrollToTop()" role="button" tabindex="0" aria-label="홈으로 이동">
+    <nav id="navbar" role="navigation" aria-label="메인 내비게이션" data-i18n-aria="nav-main-aria">
+      <div class="nav-logo" onclick="scrollToTop()" role="button" tabindex="0" aria-label="홈으로 이동" data-i18n-aria="nav-home-aria">
         <span class="logo-icon" aria-hidden="true">🗑️</span>
         <span class="logo-text">감정<span class="neon">쓰레기통</span></span>
       </div>
-      <button class="nav-hamburger" onclick="toggleMobileNav()" aria-label="메뉴 열기"><span class="hb-line"></span><span class="hb-line"></span><span class="hb-line"></span></button>
+      <button class="nav-hamburger" onclick="toggleMobileNav()" aria-label="메뉴 열기" data-i18n-aria="nav-menu-aria"><span class="hb-line"></span><span class="hb-line"></span><span class="hb-line"></span></button>
       <div class="nav-links" id="nav-links" role="tablist">
         <a href="#section-mountain" onclick="showSection('mountain');closeMobileNav()" class="nav-link active" role="tab" aria-selected="true" data-i18n="nav-trash-mountain">쓰레기산</a>
         <a href="#section-feed" onclick="showSection('feed');closeMobileNav()" class="nav-link" role="tab" data-i18n="nav-public-feed">공개 피드</a>
@@ -396,7 +396,7 @@
     </nav>
   </header>
 
-  <aside id="ticker" aria-label="실시간 감정 쓰레기 소식" role="marquee">
+  <aside id="ticker" aria-label="실시간 감정 쓰레기 소식" role="marquee" data-i18n-aria="ticker-aria">
     <div class="ticker-track" id="ticker-track"></div>
   </aside>
 
@@ -420,11 +420,11 @@
           </div>
           <div class="overlay-bottom">
             <div class="overlay-title">
-              <h1 data-i18n="hero-title">세상의 모든 <span class="neon">감정 쓰레기</span>가 모이는 곳</h1>
+              <h1 data-i18n-html="hero-title">세상의 모든 <span class="neon">감정 쓰레기</span>가 모이는 곳</h1>
               <p data-i18n="hero-subtitle">당신의 모든 감정을 여기에 버리세요. 영원히 사라집니다.</p>
             </div>
             <div class="overlay-cta">
-              <button class="cta-btn" onclick="openDumpModal()" aria-label="지금 감정 쓰레기 버리기">
+              <button class="cta-btn" onclick="openDumpModal()" aria-label="지금 감정 쓰레기 버리기" data-i18n-aria="hero-cta-aria">
                 <span class="btn-icon" aria-hidden="true">🗑️</span>
                 <span data-i18n="hero-cta">지금 감정 버리기</span>
               </button>
@@ -506,7 +506,7 @@
             </div>
           </fieldset>
 
-          <div class="trash-type-hint" id="trash-type-hint"><span data-i18n="modal-trash-hint">글자수에 따라 자동으로 쓰레기 종류가 결정됩니다</span> (현재: <span id="trash-type-hint-value">🥫 <span data-i18n-trash="캔">캔</span></span>)</div>
+          <div class="trash-type-hint" id="trash-type-hint"><span data-i18n="modal-trash-hint">글자수에 따라 자동으로 쓰레기 종류가 결정됩니다</span> (<span data-i18n="modal-current">현재</span>: <span id="trash-type-hint-value">🥫 <span data-i18n-trash="캔">캔</span></span>)</div>
 
           <fieldset class="form-group">
             <legend class="form-label" data-i18n="modal-privacy-legend">공개 설정</legend>
@@ -603,13 +603,29 @@
           <h4 class="footer-heading" data-i18n="footer-info">정보</h4>
           <div class="footer-links">
             <a href="about.html" data-i18n="footer-about">소개</a>
-            <a href="faq.html">FAQ</a>
+            <a href="faq.html" data-i18n="footer-faq">FAQ</a>
             <a href="contact.html" data-i18n="footer-contact">문의하기</a>
             <a href="privacy.html" data-i18n="footer-privacy">개인정보 처리방침</a>
             <a href="terms.html" data-i18n="footer-terms">이용약관</a>
             <a href="disclaimer.html" data-i18n="footer-disclaimer">면책조항</a>
             <a href="https://play.google.com/store/apps/details?id=com.emotionbin.app" target="_blank" rel="noopener" data-i18n="footer-playstore">Google Play 앱</a>
           </div>
+        </div>
+        <div class="footer-section">
+          <h4 class="footer-heading" data-i18n="lang-title">언어</h4>
+          <div class="lang-switcher" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang-btn="auto" aria-pressed="false">🌐 <span data-i18n="lang-auto">자동 (브라우저 설정)</span></button>
+            <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="false">한국어</button>
+            <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">English</button>
+            <button type="button" class="lang-btn" data-lang-btn="ja" aria-pressed="false">日本語</button>
+            <button type="button" class="lang-btn" data-lang-btn="zh" aria-pressed="false">中文</button>
+          </div>
+          <label class="tr-option">
+            <input type="checkbox" id="auto-translate-toggle" checked>
+            <span data-i18n="translate-auto-label">다른 언어 글 자동 번역</span>
+          </label>
+          <p class="footer-desc lang-hint" data-i18n="lang-auto-hint">브라우저 언어 설정에 맞춰 자동으로 전환됩니다</p>
+          <p class="footer-desc lang-hint" data-i18n="translate-auto-hint">내 언어로 쓰인 글은 내 언어(또는 브라우저 언어)로 자동 번역됩니다</p>
         </div>
         <div class="footer-section">
           <h4 class="footer-heading" data-i18n="footer-quick">바로가기</h4>
@@ -634,15 +650,16 @@
     }
   }
   </script>
-  <script src="js/lang.js?v=3"></script>
+  <script src="js/lang.js?v=4"></script>
+  <script src="js/translate.js?v=1" defer></script>
   <script type="module" src="js/supabase-db.js?v=3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
   <script src="js/trash-mountain.js?v=34" defer></script>
-      <script src="js/ai.js?v=27" defer></script>
+      <script src="js/ai.js?v=28" defer></script>
   <script src="js/effects.js?v=15" defer></script>
   <script src="js/drum-scene.js?v=15" defer></script>
-  <script src="js/app.js?v=28" defer></script>
+  <script src="js/app.js?v=29" defer></script>
 <div style="text-align:center;padding:14px;font-size:14px"><a href="guide.html" style="font-weight:700;text-decoration:underline">📘 가이드 보기</a></div>
 </body>
 </html>

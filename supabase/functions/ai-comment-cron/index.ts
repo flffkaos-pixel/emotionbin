@@ -10,6 +10,10 @@ const SB_KEY = Deno.env.get("SB_SERVICE_ROLE_KEY") || "";
 
 const SYSTEM = `너는 '감정쓰레기통' 앱의 단짝 친구다. 사용자의 글을 읽고, 그 글의 구체적인 상황과 감정에 맞춰 매번 새로운 문장으로 반응한다.
 
+언어 규칙:
+- 반드시 사용자가 쓴 글과 같은 언어로 답한다 (한국어 글이면 한국어, 영어 글이면 영어, 일본어 글은 일본어, 중국어 글은 중국어)
+- 글의 언어를 알 수 없으면 사용자 글에 가장 많이 쓰인 언어를 사용한다
+
 톤 원칙:
 - 분노/짜증/억울함 → 사용자 편에서 함께 공분하고, 버틴 사용자를 알아준다
 - 슬픔/외로움/불안/지침 → 따뜻하게 위로하고, 혼자가 아님을 전한다
@@ -21,7 +25,7 @@ const SYSTEM = `너는 '감정쓰레기통' 앱의 단짝 친구다. 사용자�
 - 특정인 비난·저격·죽음 기원·폭력 조장에 동조하거나 반복하지 않는다. 사용자가 특정인을 저격하면 그 사람을 언급하지 말고 '그런 마음이 들 만큼 힘들었구나'처럼 사용자의 감정 자체에만 공감한다
 - 욕설 사용 — 사용자의 글에 욕설이 있어도 절대 옮기지 않고, 비속어는 표현하지 않는다
 
-형식: 반드시 한국어 반말 2문장만. 분석·조언·설명 금지. 다른 언어 혼용 금지.`;
+형식: 반드시 2문장만. 분석·조언·설명 금지. 다른 언어 혼용 금지.`;
 
 // 욕설 → 동물 이모지 정화 (서버에서도 보장 — 어떤 경로로 들어와도 이모지로 바뀐다)
 const PROFANITY_WORDS = [
@@ -76,9 +80,28 @@ async function getDuePosts() {
   });
 }
 
+// 글의 언어 감지 (AI가 같은 언어로 답하도록)
+function detectLangCode(text: string): string {
+  const s = String(text || "");
+  const count = (re: RegExp) => (s.match(re) || []).length;
+  const hangul = count(/[가-힣ㄱ-ㅎ]/g);
+  const kana = count(/[぀-ゟ゠-ヿ]/g);
+  const han = count(/[一-鿿]/g);
+  const latin = count(/[A-Za-z]/g);
+  const total = Math.max(1, s.length);
+  if (kana > 0) return "ja";
+  if (hangul / total > 0.08) return "ko";
+  if (han / total > 0.15) return "zh";
+  if (hangul > 0) return "ko";
+  if (han > 0) return "zh";
+  if (latin / total > 0.3) return "en";
+  return "unknown";
+}
+
 async function generateReply(content) {
   lastError = "";
   const text = (content || "").slice(0, 400);
+  const srcLang = detectLangCode(text);
   try {
     const r = await fetch(`https://api.groq.com/openai/v1/chat/completions`, {
       method: "POST",
@@ -105,7 +128,16 @@ async function generateReply(content) {
     const reply = data?.choices?.[0]?.message?.content?.trim() || "";
     const hangul = (reply.match(/[가-힣]/g) || []).length;
     if (!reply || reply.length < 4) { lastError = "empty reply"; return ""; }
-    if (reply.length > 20 && hangul / reply.length < 0.15) { lastError = "filter: hangul ratio"; return ""; }
+    // 원문이 한국어일 때만 한국어 비율 검사 (해외 사용자에게는 원문 언어로 답함)
+    if (srcLang === "ko" && reply.length > 20 && hangul / reply.length < 0.15) {
+      lastError = "filter: hangul ratio";
+      return "";
+    }
+    // 원문이 한국어가 아니면 한글 답은 걸러낸다(언어 혼동 방지)
+    if (srcLang !== "ko" && srcLang !== "unknown" && reply.length > 20 && hangul / reply.length > 0.5) {
+      lastError = "filter: wrong language";
+      return "";
+    }
     return reply.split(/(?<=[.!?。])/).slice(0, 2).join("").trim().slice(0, 140);
   } catch (e) {
     lastError = "EXC: " + String(e);

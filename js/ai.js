@@ -6,6 +6,17 @@ const AI_MODES = {
   none: { label: 'AI 끄기' },
 };
 
+// 언어 설정이 바뀌면 AI 라벨도 다시 그린다
+function refreshAiLabel() {
+  const labelSpan = document.getElementById('ai-mode-label');
+  if (!labelSpan) return;
+  const mode = (typeof selectedAIMode !== 'undefined' && selectedAIMode) ? selectedAIMode : 'auto';
+  const label = mode === 'none'
+    ? (typeof t === 'function' ? t('ai-mode-none') : AI_MODES.none.label)
+    : (typeof t === 'function' ? t('ai-mode-auto') : AI_MODES.auto.label);
+  labelSpan.textContent = '⏱️ ' + label;
+}
+
 let selectedAIMode = 'auto';
 
 function selectAIMode(mode) {
@@ -23,16 +34,10 @@ function pickAiDelayMinutes() {
 }
 
 function formatAiDelayLabel(delayMin) {
-  const lang = (typeof LANG !== 'undefined' && LANG) ? LANG : 'ko';
-  if (lang === 'en') {
-    if (delayMin < 90) return 'in about 1 hour';
-    if (delayMin < 120) return 'in about 1 hour 30 min';
-    return 'in about 2 hours';
-  }
-  if (lang === 'ja') {
-    if (delayMin < 90) return '約1時間後';
-    if (delayMin < 120) return '約1時間30分後';
-    return '約2時間後';
+  if (typeof t === 'function') {
+    if (delayMin < 90) return t('ai-delay-1h');
+    if (delayMin < 120) return t('ai-delay-90m');
+    return t('ai-delay-2h');
   }
   if (delayMin < 90) return '약 1시간 후';
   if (delayMin < 120) return '약 1시간 30분 후';
@@ -41,13 +46,7 @@ function formatAiDelayLabel(delayMin) {
 
 function buildAiScheduleMessage(delayMin) {
   const when = formatAiDelayLabel(delayMin);
-  const lang = (typeof LANG !== 'undefined' && LANG) ? LANG : 'ko';
-  if (lang === 'en') {
-    return `AI will leave an empathy comment on this post ${when}.\nIt will not appear right away — take your time.`;
-  }
-  if (lang === 'ja') {
-    return `AIがこの投稿に共感コメントを${when}付けます。\nすぐには出ません — ゆっくりしてください。`;
-  }
+  if (typeof t === 'function') return t('ai-schedule-msg', { when });
   return `AI가 ${when} 이 글에 공감 댓글을 달아줘요.\n지금은 바로 달리지 않아요 — 천천히 올게요.`;
 }
 
@@ -67,17 +66,16 @@ function getAIResponse(text, postId, delayMin) {
 
   const delay = Number(delayMin) > 0 ? Number(delayMin) : pickAiDelayMinutes();
   box.style.display = 'block';
-  labelSpan.textContent = '⏱️ ' + AI_MODES[selectedAIMode].label;
+  labelSpan.textContent = '⏱️ ' + (typeof t === 'function'
+    ? (selectedAIMode === 'none' ? t('ai-mode-none') : t('ai-mode-auto'))
+    : AI_MODES[selectedAIMode].label);
   responseText.textContent = buildAiScheduleMessage(delay);
 
   if (typeof showToast === 'function') {
     const when = formatAiDelayLabel(delay);
-    const lang = (typeof LANG !== 'undefined' && LANG) ? LANG : 'ko';
-    const toastMsg = lang === 'en'
-      ? `🤖 AI will comment ${when}`
-      : lang === 'ja'
-        ? `🤖 AIが${when}コメントします`
-        : `🤖 AI가 ${when} 댓글을 달아요`;
+    const toastMsg = typeof t === 'function'
+      ? t('ai-toast', { when })
+      : `🤖 AI가 ${when} 댓글을 달아요`;
     showToast(toastMsg, 'success', 6000);
   }
 }

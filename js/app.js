@@ -16,7 +16,7 @@ let isAdmin = false;
   } catch (e) { isAdmin = false; }
   if (isAdmin) {
     document.documentElement.classList.add('admin-mode');
-    setTimeout(() => { try { showToast('🔧 관리자 모드 ON', 'success', 2500); } catch (e) {} }, 1200);
+    setTimeout(() => { try { showToast(t('admin-mode-on'), 'success', 2500); } catch (e) {} }, 1200);
   }
 })();
 
@@ -24,7 +24,7 @@ function adminDeletePost(id) {
   if (!isAdmin) return;
   const item = allTrash.find(t => t.id === id) || myTrash.find(t => t.id === id);
   const preview = item ? item.content.replace(/\s+/g, ' ').slice(0, 60) : '';
-  if (!confirm(`이 글을 삭제할까요?\n\n"${preview}${preview.length >= 60 ? '…' : ''}"`)) return;
+  if (!confirm(t('admin-delete-confirm', { text: preview + (preview.length >= 60 ? '…' : '') }))) return;
 
   allTrash = allTrash.filter(t => t.id !== id);
   myTrash = myTrash.filter(t => t.id !== id);
@@ -40,12 +40,12 @@ function adminDeletePost(id) {
   if (typeof renderTop10 === 'function') renderTop10();
   if (typeof renderMyTrash === 'function') renderMyTrash();
   if (typeof updateTicker === 'function') updateTicker();
-  showToast('🗑️ 관리자: 글을 삭제했습니다', 'success');
+  showToast(t('admin-delete-done'), 'success');
 }
 
 function adminDeleteButton(id) {
   return isAdmin
-    ? `<button class="admin-del" onclick="adminDeletePost(${id})" title="관리자 삭제">🗑 삭제</button>`
+    ? `<button class="admin-del" onclick="adminDeletePost(${id})" title="${escapeHtml(t('admin-delete-title'))}">${escapeHtml(t('admin-delete-label'))}</button>`
     : '';
 }
 
@@ -168,10 +168,10 @@ function closeDumpModal() {
         if (typeof scheduleTrashItem === 'function') scheduleTrashItem(data);
         if (typeof addTrashToDrum === 'function') addTrashToDrum(data);
         if (typeof updateStats === 'function') updateStats();
-        if (typeof showToast === 'function') showToast('🗑️ ' + (data.trashType || '쓰레기') + ' 추가됨', 'success');
+        if (typeof showToast === 'function') showToast(t('trash-added', { type: tTrashType(data.trashType || '캔') }), 'success');
       } catch (e) {
         console.error('[dump animation error]', e);
-        if (typeof showToast === 'function') showToast('감정이 기록되었습니다 ✓', 'success');
+        if (typeof showToast === 'function') showToast(t('recorded-ok'), 'success');
       }
     }, 200);
   }
@@ -215,7 +215,7 @@ function updateTrashPreview(len) {
   const el = document.getElementById('trash-preview');
   const hintEl = document.getElementById('trash-type-hint-value');
   const t = getTrashTypeByLength(len);
-  const label = (typeof trashTypeI18n !== 'undefined' && trashTypeI18n[t.label]) ? trashTypeI18n[t.label][LANG] : t.label;
+  const label = typeof tTrashType === 'function' ? tTrashType(t.label) : t.label;
   const text = `${t.icon} ${label}`;
   el.textContent = text;
   if (hintEl) hintEl.innerHTML = `${t.icon} <span data-i18n-trash="${t.label}">${label}</span>`;
@@ -243,7 +243,7 @@ document.querySelectorAll('.tag').forEach(el => {
 async function dumpEmotion() {
   const rawText = document.getElementById('emotion-text').value.trim();
   if (!rawText) {
-    showToast('감정을 입력해주세요', 'error');
+    showToast(t('input-required'), 'error');
     return;
   }
   // 홍보·광고·모집 글은 저장하지 않고 차단창을 띄운다
@@ -305,7 +305,7 @@ async function dumpEmotion() {
           if (typeof renderMyTrash === 'function') renderMyTrash();
           if (typeof updateStats === 'function') updateStats();
           if (typeof updateTicker === 'function') updateTicker();
-          showToast('🚫 이 글은 차단되었습니다', 'error', 5000);
+          showToast(t('blocked-content'), 'error', 5000);
         }
       });
     }
@@ -324,7 +324,7 @@ async function dumpEmotion() {
         if (typeof scheduleTrashItem === 'function') scheduleTrashItem(data);
         if (typeof addTrashToDrum === 'function') addTrashToDrum(data);
         if (typeof updateStats === 'function') updateStats();
-        if (typeof showToast === 'function') showToast('🗐️ ' + (data.trashType || '쓰레기') + ' 추가됨', 'success');
+        if (typeof showToast === 'function') showToast(t('trash-added', { type: tTrashType(data.trashType || '캔') }), 'success');
       } catch (e) {
         console.error('[dump safety-net error]', e);
       }
@@ -376,7 +376,7 @@ function showPromoBlocked() {
     el.classList.add('active');
     document.body.style.overflow = 'hidden';
   } else {
-    showToast('🚫 홍보·광고성 글은 쓸 수 없습니다', 'error', 4500);
+    showToast(t('promo-blocked'), 'error', 4500);
   }
   try { localStorage.setItem('promo_blocked_at', String(Date.now())); } catch (e) {}
 }
@@ -422,7 +422,7 @@ function renderTop10() {
     container.innerHTML = `
       <div class="empty-trash">
         <span class="empty-icon">🗑️</span>
-        <p>아직 공개된 감정 쓰레기가 없습니다<br>첫 번째 쓰레기가 되어보세요</p>
+        <p>${escapeHtml(t('top10-empty')).replace(/\n/g, '<br>')}</p>
       </div>
     `;
     return;
@@ -439,14 +439,14 @@ function renderTop10() {
       <div class="feed-header">
         <span>
           <span class="top10-rank-badge">#${i + 1}</span>
-          <span class="feed-anon">익명</span>
+          <span class="feed-anon">${escapeHtml(t('anon'))}</span>
         </span>
         <span class="feed-time">${formatTime(item.timestamp)}${adminDeleteButton(item.id)}</span>
       </div>
-      <div class="feed-text">${escapeHtml(item.content)}</div>
+      <div class="feed-text" data-tr-text="${encodeURIComponent(item.content)}">${escapeHtml(item.content)}</div>
       ${item.tags && item.tags.length ? `
         <div class="feed-tags">
-          ${item.tags.map(t => `<span class="feed-tag" style="border-color:${tagColors[t] || '#666'};color:${tagColors[t] || '#aaa'}">#${t}</span>`).join('')}
+          ${item.tags.map(tg => `<span class="feed-tag" style="border-color:${tagColors[tg] || '#666'};color:${tagColors[tg] || '#aaa'}">#${escapeHtml(tTag(tg))}</span>`).join('')}
         </div>
       ` : ''}
       <div class="feed-footer">
@@ -460,6 +460,8 @@ function renderTop10() {
       ${renderComments(item)}
     </div>
   `).join('');
+
+  if (typeof scanTranslatables === 'function') scanTranslatables(container);
 }
 
 function renderFeed() {
@@ -472,8 +474,8 @@ function renderFeed() {
     container.innerHTML = `
       <div class="empty-trash">
         <span class="empty-icon">🌍</span>
-        <p>아직 공개된 감정이 없습니다<br>첫 번째로 감정을 나눠보세요</p>
-        <button class="cta-btn" onclick="openDumpModal()">감정 버리기</button>
+        <p>${escapeHtml(t('feed-empty')).replace(/\n/g, '<br>')}</p>
+        <button class="cta-btn" onclick="openDumpModal()">${escapeHtml(t('feed-empty-btn'))}</button>
       </div>
     `;
     return;
@@ -488,13 +490,13 @@ function renderFeed() {
 container.innerHTML = recent.map((item, i) => `
     <div class="feed-item" style="animation-delay: ${i * 0.03}s" data-id="${item.id}">
       <div class="feed-header">
-        <span class="feed-anon">익명</span>
+        <span class="feed-anon">${escapeHtml(t('anon'))}</span>
         <span class="feed-time">${formatTime(item.timestamp)}${adminDeleteButton(item.id)}</span>
       </div>
-      <div class="feed-text">${escapeHtml(item.content)}</div>
+      <div class="feed-text" data-tr-text="${encodeURIComponent(item.content)}">${escapeHtml(item.content)}</div>
       ${item.tags && item.tags.length ? `
         <div class="feed-tags">
-          ${item.tags.map(t => `<span class="feed-tag" style="border-color:${tagColors[t] || '#666'};color:${tagColors[t] || '#aaa'}">#${t}</span>`).join('')}
+          ${item.tags.map(tg => `<span class="feed-tag" style="border-color:${tagColors[tg] || '#666'};color:${tagColors[tg] || '#aaa'}">#${escapeHtml(tTag(tg))}</span>`).join('')}
         </div>
       ` : ''}
       <div class="feed-footer">
@@ -508,6 +510,8 @@ container.innerHTML = recent.map((item, i) => `
       ${renderComments(item)}
     </div>
   `).join('');
+
+  if (typeof scanTranslatables === 'function') scanTranslatables(container);
 }
 
 function reactToFeed(id, type) {
@@ -539,7 +543,7 @@ function reactToFeed(id, type) {
     btn.classList.toggle('reacted', !alreadyReacted);
   });
 
-  showToast(alreadyReacted ? `${type} 취소` : `${type} +1 💛`, 'success');
+  showToast(alreadyReacted ? t('reaction-remove', { type: tReaction(type) }) : t('reaction-add', { type: tReaction(type) }), 'success');
 }
 
 function renderComments(item) {
@@ -548,15 +552,15 @@ function renderComments(item) {
   if (comments.length > 0) {
     html += comments.map(c => `
       <div class=\"comment-item\">
-        <span class=\"comment-anon\">${c.author ? escapeHtml(c.author) : '익명'}</span>
+        <span class=\"comment-anon\">${c.author ? escapeHtml(c.author) : escapeHtml(t('anon'))}</span>
         <span class=\"comment-text\">${escapeHtml(c.text)}</span>
         <span class=\"comment-time\">${formatTime(c.timestamp)}</span>
       </div>
     `).join('');
   }
   html += `<div class=\"comment-form\">
-    <input class=\"comment-input\" type=\"text\" placeholder=\"익명 댓글...\" maxlength=\"300\" onkeydown=\"if(event.key==='Enter')submitComment(${item.id}, this)\">
-    <button class=\"comment-submit\" onclick=\"submitComment(${item.id}, this.previousElementSibling)\">전송</button>
+    <input class=\"comment-input\" type=\"text\" placeholder=\"${escapeHtml(t('comment-placeholder'))}\" maxlength=\"300\" onkeydown=\"if(event.key==='Enter')submitComment(${item.id}, this)\">
+    <button class=\"comment-submit\" onclick=\"submitComment(${item.id}, this.previousElementSibling)\">${escapeHtml(t('comment-send'))}</button>
   </div></div>`;
   return html;
 }
@@ -584,7 +588,7 @@ function submitComment(id, inputEl) {
     sbAddComment(id, text);
   }
   inputEl.value = '';
-  showToast('💬 댓글 작성 완료', 'success');
+  showToast(t('comment-done'), 'success');
   renderFeed();
   renderTop10();
 }
@@ -596,8 +600,8 @@ function renderMyTrash() {
     container.innerHTML = `
       <div class="empty-trash">
         <span class="empty-icon">🗑️</span>
-        <p>아직 버린 감정이 없습니다</p>
-        <button class="cta-btn" onclick="openDumpModal()">첫 감정 버리기</button>
+        <p>${escapeHtml(t('mytrash-empty'))}</p>
+        <button class="cta-btn" onclick="openDumpModal()">${escapeHtml(t('mytrash-first'))}</button>
       </div>
     `;
     return;
@@ -610,7 +614,7 @@ function renderMyTrash() {
         <div class="mytrash-text">${escapeHtml(item.content)}</div>
         ${item.tags && item.tags.length ? `
           <div class="mytrash-tags">
-            ${item.tags.map(t => `<span class="mytrash-tag">#${t}</span>`).join('')}
+            ${item.tags.map(tg => `<span class="mytrash-tag">#${escapeHtml(tTag(tg))}</span>`).join('')}
           </div>
         ` : ''}
         <div class="mytrash-meta">
@@ -623,16 +627,16 @@ function renderMyTrash() {
           return `<div class="mytrash-comments">`
             + comments.map(c => `
               <div class="comment-item">
-                <span class="comment-anon">${c.author ? escapeHtml(c.author) : '익명'}</span>
-                <span class="comment-text">${escapeHtml(c.text)}</span>
+                <span class="comment-anon">${c.author ? escapeHtml(c.author) : escapeHtml(t('anon'))}</span>
+                <span class="comment-text" data-tr-text="${encodeURIComponent(c.text)}">${escapeHtml(c.text)}</span>
               </div>
             `).join('')
             + `</div>`;
         })()}
       </div>
       <div class="mytrash-actions">
-        <button class="mytrash-burn" onclick="burnMyTrash(${item.id})">🔥 태우기</button>
-        <button class="mytrash-delete" onclick="deleteMyTrash(${item.id})">삭제</button>
+        <button class="mytrash-burn" onclick="burnMyTrash(${item.id})">${escapeHtml(t('mytrash-burn'))}</button>
+        <button class="mytrash-delete" onclick="deleteMyTrash(${item.id})">${escapeHtml(t('mytrash-delete'))}</button>
       </div>
     </div>
   `).join('');
@@ -657,7 +661,7 @@ function burnMyTrash(id) {
     updateStats();
     renderTop10();
     renderFeed();
-    showToast('🔥 감정이 불태워졌습니다', 'success');
+    showToast(t('burned'), 'success');
     try { if (window.AndroidBridge && AndroidBridge.showInterstitial) AndroidBridge.showInterstitial(); } catch (e) {}
   }
 
@@ -687,7 +691,7 @@ function burnMyTrash(id) {
 }
 
 function deleteMyTrash(id) {
-  if (!confirm('이 감정을 완전히 삭제하시겠습니까?')) return;
+  if (!confirm(t('delete-confirm'))) return;
   const item = myTrash.find(t => t.id === id);
   myTrash = myTrash.filter(t => t.id !== id);
   localStorage.setItem('emotional_trash', JSON.stringify(myTrash));
@@ -701,12 +705,12 @@ function deleteMyTrash(id) {
   renderTop10();
   renderFeed();
   updateStats();
-  showToast('삭제되었습니다', 'success');
+  showToast(t('deleted'), 'success');
   try { if (window.AndroidBridge && AndroidBridge.showInterstitial) AndroidBridge.showInterstitial(); } catch (e) {}
 }
 
 function resetAllData() {
-  if (!confirm('정말 모든 데이터를 삭제하시겠습니까?\n\n- 내 쓰레기통\n- 통계\n- 레벨\n- 공개된 쓰레기산\n\n이 작업은 되돌릴 수 없습니다.')) return;
+  if (!confirm(t('reset-confirm'))) return;
   localStorage.removeItem('emotional_trash');
   localStorage.removeItem('all_emotional_trash');
   myTrash = [];
@@ -718,7 +722,7 @@ function resetAllData() {
   renderTop10();
   updateStats();
   updateTicker();
-  showToast('🗑️ 모든 데이터가 초기화되었습니다', 'success');
+  showToast(t('reset-done'), 'success');
 }
 
 function rebuildDrumFromStorage() {
@@ -816,11 +820,11 @@ function formatTime(ts) {
   const d = new Date(ts);
   const now = new Date();
   const diff = now - d;
-  if (diff < 60000) return '방금 전';
-  if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
-  if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
-  if (diff < 172800000) return '어제';
-  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  if (diff < 60000) return t('time-now');
+  if (diff < 3600000) return t('time-min', { n: Math.floor(diff / 60000) });
+  if (diff < 86400000) return t('time-hour', { n: Math.floor(diff / 3600000) });
+  if (diff < 172800000) return t('time-yesterday');
+  return t('time-date', { m: d.getMonth() + 1, d: d.getDate() });
 }
 
 function updateTicker() {
@@ -832,7 +836,7 @@ function updateTicker() {
     .slice(0, 20);
 
   if (recent.length === 0) {
-    track.innerHTML = '<span>아직 버려진 감정이 없습니다... 첫 번째 쓰레기가 되어보세요 🗑️</span>';
+    track.innerHTML = `<span>${escapeHtml(t('ticker-empty'))}</span>`;
     return;
   }
 
@@ -915,7 +919,7 @@ sbLoadPosts().then(list => {
       (p.comments || []).forEach(c => { if (c.author === '🤖 AI') aiCount++; });
     });
     if (lastAiCommentCount >= 0 && aiCount > lastAiCommentCount) {
-      showToast('🤖 AI가 방금 댓글을 달았어요', 'success', 5000);
+      showToast(t('ai-comment-arrived'), 'success', 5000);
     }
     lastAiCommentCount = aiCount;
   });
