@@ -143,7 +143,7 @@ Dump your feelings anonymously. Watch them become a 3D emotion mountain.
 
 ### Full description
 ```
-言えない気持ちを Silent に置く場所。
+言えない気持ちの置き場所。
 
 仕事のストレス、夜中に何度も思い返す辛さ、人に見せたくない寂しさ。感情ゴミ箱は、アカウント登録も名前も要らない「匿名の感情ダイアリー」です。
 
