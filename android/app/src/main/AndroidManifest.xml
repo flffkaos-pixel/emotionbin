@@ -5,6 +5,14 @@
     <!-- 광고 ID (Android 13+ 대응) — AdMob 광고에 필요 -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
+    <!-- Android 11+ package visibility: Play 스토어(market://) 앱 확인 필요 (리뷰 요청) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
