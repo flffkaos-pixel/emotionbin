@@ -458,10 +458,10 @@ function updateStats() {
     : `${totalWeight}kg`;
 }
 
-// ===== 인라인 광고 슬롯 (글 5개마다 배너) =====
-// 공개 피드 / 최악의 TOP 10 에서 5개 글 뒤에 배너 슬롯을 넣는다.
-// 웹(비앱)에서는 빈 슬롯만 남고, 앱에서는 AndroidBridge.syncAdSlots()로
-// 네이티브 AdMob 배너가 슬롯 위치에 맞춰 채워진다.
+// ===== 인라인 광고 슬롯 (글 5개 뒤 1회) =====
+// 공개 피드 / 최악의 TOP 10 에서 5번째 글 뒤에 배너 슬롯을 **한 번만** 넣는다.
+// (반복 삽입은 광고 밀도·이탈 위험 → 한 리스트당 최대 1개. 기존 하단 배너/피드 네이티브/전면 광고는 별도.)
+// 앱에서는 AndroidBridge.syncAdSlots()로 네이티브 AdMob 배너가 슬롯 위치에 맞춰 채워진다.
 const AD_SLOT_INTERVAL = 5;
 const AD_SLOT_HEIGHT_PX = 56;
 
@@ -477,7 +477,8 @@ function insertAdSlots(htmlArray) {
   const out = [];
   for (let i = 0; i < htmlArray.length; i++) {
     out.push(htmlArray[i]);
-    if ((i + 1) % AD_SLOT_INTERVAL === 0) out.push(adSlotHtml((i + 1) / AD_SLOT_INTERVAL));
+    // 5번째 글 뒤에 정확히 한 번만 삽입 (전체 5개 미만이면 안 넣음, 10번째에는 추가 안 함)
+    if ((i + 1) === AD_SLOT_INTERVAL) out.push(adSlotHtml(1));
   }
   return out.join('');
 }
