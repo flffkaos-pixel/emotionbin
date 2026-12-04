@@ -1853,6 +1853,18 @@ body {
 }
 .app-promo-close:hover { color: var(--neon-red); }
 
+/* ===== 인라인 광고 슬롯 (글 5개마다) ===== */
+.ad-slot {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  border-radius: 10px;
+  /* 앱에서는 네이티브 배너가 위에 겹쳐 그려짐; 비앱/로딩 중엔 자리만 확보 */
+  background: transparent;
+}
+/* 비앱(웹)에서는 빈 슬롯이 보이지 않도록 */
+.ad-slot:empty { border: 1px dashed rgba(255,255,255,0.05); }
+
 /* ===== Google Play 리뷰 요청 ===== */
 .review-prompt {
   position: fixed;

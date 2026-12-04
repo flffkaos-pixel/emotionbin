@@ -1,5 +1,11 @@
 package com.emotionbin.app;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -9,6 +15,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
@@ -42,6 +50,13 @@ public class MainActivity extends AppCompatActivity {
     private static final String INTERSTITIAL_ID = "ca-app-pub-1955893232253258/4261815186";
     private static final String NATIVE_ID = "ca-app-pub-1955893232253258/2582616018";
     private static final String PACKAGE_NAME = "com.emotionbin.app";
+    // 인라인 배너(글 5개마다) 광고 유닛
+    private static final String INLINE_AD_UNIT_ID = "ca-app-pub-1955893232253258/4430727142";
+    private static final int AD_SLOT_INTERVAL = 5; // JS와 일치
+
+    private FrameLayout adOverlay;
+    private final List<AdView> inlineAds = new ArrayList<>();
+    private String lastAdContainerId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +87,15 @@ public class MainActivity extends AppCompatActivity {
         adView = findViewById(R.id.adview);
         adViewModal = findViewById(R.id.adview_modal);
         feedAdContainer = findViewById(R.id.feed_ad_container);
+        adOverlay = findViewById(R.id.ad_overlay);
+        if (adOverlay != null) { adOverlay.setClickable(false); adOverlay.setFocusable(false); }
+
+        // 웹 스크롤 시 인라인 광고 슬롯 위치 재계산
+        try {
+            webView.setOnScrollChangeListener((v, scrollX, scrollY, oldX, oldY) -> {
+                if (lastAdContainerId != null) repositionInlineAds(lastAdContainerId);
+            });
+        } catch (Throwable t) { }
 
         // ponytail: MobileAds.initialize는 무거운 작업 — 구형 기기(Android 7)에서
         // 메인 스레드를 막아 ANR/크래시를 유발하므로 별도 스레드에서 초기화한다.
@@ -253,6 +277,106 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Throwable t) { /* 못 열면 무시 */ }
             });
         }
+
+        // ===== 인라인 광고 슬롯 (공개 피드 / TOP10, 글 5개마다) =====
+        // 웹이 container.innerHTML 로 <div class="ad-slot"> 를 넣은 뒤 호출한다.
+        // 웹 페이지 안에는 AdMob 네이티브 뷰를 넣을 수 없으므로,
+        // 네이티브 AdView 를 전체화면 오버레이에 배치해 슬롯 좌표에 맞춘다.
+        @JavascriptInterface
+        public void syncAdSlots(String containerId) {
+            runOnUiThread(() -> repositionInlineAds(containerId));
+        }
+    }
+
+    private void repositionInlineAds(String containerId) {
+        if (adOverlay == null || webView == null || containerId == null || containerId.isEmpty()) return;
+        lastAdContainerId = containerId;
+
+        // 컨테이너 안의 .ad-slot 좌표를 device px 로 돌려주는 JS
+        String js = "(function(){"
+                + "var c=document.getElementById('" + containerId + "');"
+                + "if(!c) return [];"
+                + "var dpr=window.devicePixelRatio||1;"
+                + "var els=c.querySelectorAll('.ad-slot');"
+                + "var out=[];"
+                + "for(var i=0;i<els.length;i++){"
+                +   "var r=els[i].getBoundingClientRect();"
+                +   "out.push({x:r.left*dpr,y:r.top*dpr,w:r.width*dpr,h:r.height*dpr});"
+                + "}"
+                + "return out;})()";
+
+        try {
+            webView.evaluateJavascript(js, value -> {
+                try {
+                    String json = value;
+                    if (json == null) return;
+                    // 콜백은 UI 스레드에서 오지만 안전하게 한 번 더
+                    runOnUiThread(() -> applySlots(json));
+                } catch (Throwable t) { }
+            });
+        } catch (Throwable t) { }
+    }
+
+    private void applySlots(String json) {
+        if (adOverlay == null || webView == null) return;
+        try {
+            JSONArray arr = new JSONArray(json == null ? "[]" : json);
+            int[] wvLoc = new int[2];
+            int[] ovLoc = new int[2];
+            webView.getLocationOnScreen(wvLoc);
+            adOverlay.getLocationOnScreen(ovLoc);
+
+            int padL = webView.getPaddingLeft();
+            int padT = webView.getPaddingTop();
+            int wvTop = wvLoc[1] + padT;
+            int wvLeft = wvLoc[0] + padL;
+            int wvHeight = webView.getHeight();
+            int wvWidth = webView.getWidth();
+
+            clearInlineAds();
+
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                double x = o.optDouble("x", 0);
+                double y = o.optDouble("y", 0);
+                double w = o.optDouble("w", wvWidth);
+                double h = o.optDouble("h", 48);
+
+                // rect 는 viewport 기준(CSS px*dpr)이므로 webView 화면좌표와 결합
+                int left = wvLeft + (int) Math.round(x) - ovLoc[0];
+                int top = wvTop + (int) Math.round(y) - ovLoc[1];
+                int width = Math.max(1, (int) Math.round(w));
+
+                // 화면 밖으로 벗어난 슬롯은 건너뜀 (겹침 방지)
+                int slotScreenTop = wvTop + (int) Math.round(y);
+                int slotScreenBottom = slotScreenTop + Math.max(1, (int) Math.round(h));
+                if (slotScreenBottom < wvTop || slotScreenTop > wvTop + wvHeight) continue;
+
+                AdView ad = new AdView(this);
+                ad.setAdSize(AdSize.BANNER);
+                ad.setAdUnitId(INLINE_AD_UNIT_ID);
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT);
+                // 배너 폭을 슬롯 폭으로 맞춤
+                lp.width = width;
+                ad.setLayoutParams(lp);
+                ad.setTranslationX(left);
+                ad.setTranslationY(top);
+                try { ad.loadAd(new AdRequest.Builder().build()); } catch (Throwable t) { }
+                adOverlay.addView(ad);
+                inlineAds.add(ad);
+            }
+        } catch (Throwable t) { /* 광고 실패는 앱 동작에 영향 없음 */ }
+    }
+
+    private void clearInlineAds() {
+        try {
+            for (AdView a : inlineAds) { try { adOverlay.removeView(a); } catch (Throwable t) { } try { a.destroy(); } catch (Throwable t) { } }
+        } catch (Throwable t) { }
+        inlineAds.clear();
+        try { if (adOverlay != null) adOverlay.removeAllViews(); } catch (Throwable t) { }
     }
 
     @Override
@@ -263,6 +387,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        clearInlineAds();
         if (nativeAd != null) nativeAd.destroy();
         super.onDestroy();
     }

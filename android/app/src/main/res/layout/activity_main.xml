@@ -47,4 +47,12 @@
         android:layout_marginBottom="64dp"
         android:orientation="vertical"
         android:visibility="gone" />
+
+    <!-- 인라인 광고 슬롯 오버레이 (웹 리스트 안 .ad-slot 위치에 네이티브 배너 배치) -->
+    <FrameLayout
+        android:id="@+id/ad_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
 </FrameLayout>

@@ -458,6 +458,35 @@ function updateStats() {
     : `${totalWeight}kg`;
 }
 
+// ===== 인라인 광고 슬롯 (글 5개마다 배너) =====
+// 공개 피드 / 최악의 TOP 10 에서 5개 글 뒤에 배너 슬롯을 넣는다.
+// 웹(비앱)에서는 빈 슬롯만 남고, 앱에서는 AndroidBridge.syncAdSlots()로
+// 네이티브 AdMob 배너가 슬롯 위치에 맞춰 채워진다.
+const AD_SLOT_INTERVAL = 5;
+const AD_SLOT_HEIGHT_PX = 56;
+
+function adSlotHtml(n) {
+  return `<div class="ad-slot" data-ad-slot="${n}" style="height:${AD_SLOT_HEIGHT_PX}px" aria-hidden="true"></div>`;
+}
+
+function insertAdSlots(htmlArray) {
+  if (!Array.isArray(htmlArray)) return '';
+  const out = [];
+  for (let i = 0; i < htmlArray.length; i++) {
+    out.push(htmlArray[i]);
+    if ((i + 1) % AD_SLOT_INTERVAL === 0) out.push(adSlotHtml((i + 1) / AD_SLOT_INTERVAL));
+  }
+  return out.join('');
+}
+
+function syncAdSlots(container) {
+  if (!container) return;
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.syncAdSlots === 'function') b.syncAdSlots(container.id);
+  } catch (e) { /* 광고는 앱 기능에 영향 없음 */ }
+}
+
 function renderTop10() {
   const container = document.getElementById('top10-list');
   const publicTrash = allTrash.filter(t => t.privacy === 'public');
@@ -484,7 +513,7 @@ function renderTop10() {
     '스트레스': '#e65100', '외로움': '#37474f', '무기력': '#616161', '지침': '#78909c',
   };
 
-  container.innerHTML = top10.map((item, i) => `
+  container.innerHTML = insertAdSlots(top10.map((item, i) => `
     <div class="feed-item top10-item" style="animation-delay: ${i * 0.08}s" data-id="${item.id}">
       <div class="feed-header">
         <span>
@@ -509,9 +538,10 @@ function renderTop10() {
       </div>
       ${renderComments(item)}
     </div>
-  `).join('');
+  `));
 
   if (typeof scanTranslatables === 'function') scanTranslatables(container);
+  syncAdSlots(container);
 }
 
 function renderFeed() {
@@ -537,7 +567,7 @@ function renderFeed() {
     '스트레스': '#e65100', '외로움': '#37474f', '무기력': '#616161', '지침': '#78909c',
   };
 
-container.innerHTML = recent.map((item, i) => `
+container.innerHTML = insertAdSlots(recent.map((item, i) => `
     <div class="feed-item" style="animation-delay: ${i * 0.03}s" data-id="${item.id}">
       <div class="feed-header">
         <span class="feed-anon">${escapeHtml(t('anon'))}</span>
@@ -559,9 +589,10 @@ container.innerHTML = recent.map((item, i) => `
       </div>
       ${renderComments(item)}
     </div>
-  `).join('');
+  `));
 
   if (typeof scanTranslatables === 'function') scanTranslatables(container);
+  syncAdSlots(container);
 }
 
 function reactToFeed(id, type) {
