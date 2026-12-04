@@ -471,6 +471,9 @@ function adSlotHtml(n) {
 
 function insertAdSlots(htmlArray) {
   if (!Array.isArray(htmlArray)) return '';
+  // 광고 슬롯은 앱(AndroidBridge)에서만 삽입 — 웹사이트에는 아무것도 안 넣는다
+  const b = window.AndroidBridge;
+  if (!b || typeof b.syncAdSlots !== 'function') return htmlArray.join('');
   const out = [];
   for (let i = 0; i < htmlArray.length; i++) {
     out.push(htmlArray[i]);

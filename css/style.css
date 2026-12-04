@@ -1862,8 +1862,8 @@ body {
   /* 앱에서는 네이티브 배너가 위에 겹쳐 그려짐; 비앱/로딩 중엔 자리만 확보 */
   background: transparent;
 }
-/* 비앱(웹)에서는 빈 슬롯이 보이지 않도록 */
-.ad-slot:empty { border: 1px dashed rgba(255,255,255,0.05); }
+/* 비앱(웹)에서는 슬롯 자체가 삽입되지 않음; 앱에서는 네이티브 배너가 채움 */
+.ad-slot { border: 0; }
 
 /* ===== Google Play 리뷰 요청 ===== */
 .review-prompt {

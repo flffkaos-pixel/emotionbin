@@ -53,6 +53,9 @@ await cdp('Page.enable', {}, sessionId);
 await cdp('Runtime.enable', {}, sessionId);
 await cdp('Page.navigate', { url: URL_ }, sessionId);
 await sleep(6000);
+// 앱 환경 시뮬레이션: AndroidBridge.syncAdSlots 존재
+await cdp('Page.addScriptToEvaluateOnNewDocument', { source: '' }, sessionId);
+await sleep(100);
 
 const ev = async (expr) => {
   const r = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
@@ -62,6 +65,19 @@ const ev = async (expr) => {
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + JSON.stringify(detail) : ''}`); };
+
+// 웹(비앱): AndroidBridge 없음 → 슬롯 삽입 안 됨
+const webNoAd = await ev(`(() => {
+  const mk=(i)=>({id:9000+i,content:'x'+(i),tags:[],timestamp:Date.now()-i*1000,privacy:'public',reactions:{}});
+  allTrash=Array.from({length:12},(_,i)=>mk(i));
+  showSection('feed');
+  const c=document.getElementById('feed-list');
+  return { items: c.querySelectorAll('.feed-item').length, slots: c.querySelectorAll('.ad-slot').length };
+})()`);
+check('웹(비앱) → 슬롯 미삽입', webNoAd.items === 12 && webNoAd.slots === 0, webNoAd);
+
+// 앱 시뮬레이션: AndroidBridge.syncAdSlots 주입
+await ev(`window.AndroidBridge = { syncAdSlots: function(id){ window.__syncedId = id; } }; true`);
 
 // 12개 공개 글 주입
 await ev(`(() => {
