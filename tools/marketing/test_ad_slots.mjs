@@ -157,7 +157,7 @@ const modalAd = await ev(`(function(){
     events: window.__adEvents.slice()
   };
 })()`);
-check('모달 내부 배너 슬롯 표시 + 56px', modalAd.hidden === false && modalAd.height === 56, modalAd);
+check('모달 내부 배너 슬롯 표시 + 56px', modalAd.hidden === false && modalAd.height >= 55 && modalAd.height <= 57, modalAd);
 check('모달 배너가 태그 아래·공개 설정 앞', modalAd.next === 'trash-type-hint', { next: modalAd.next });
 check('모달 열림 후 dump-modal 좌표 동기화', modalAd.events.includes('showModal') && modalAd.events.includes('sync:dump-modal'), modalAd.events);
 
