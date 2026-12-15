@@ -25,29 +25,6 @@
             ads:adUnitId="ca-app-pub-1955893232253258/6745392770" />
     </LinearLayout>
 
-    <!-- 글쓰기 모달용 사각 광고 (모달 열릴 때만 표시) -->
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adview_modal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="8dp"
-        android:visibility="gone"
-        ads:adSize="MEDIUM_RECTANGLE"
-        ads:adUnitId="ca-app-pub-1955893232253258/6745392770" />
-
-    <!-- 공개 피드 탐색 중 표시되는 네이티브 카드 광고 -->
-    <LinearLayout
-        android:id="@+id/feed_ad_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="64dp"
-        android:orientation="vertical"
-        android:visibility="gone" />
-
     <!-- 인라인 광고 슬롯 오버레이 (웹 리스트 안 .ad-slot 위치에 네이티브 배너 배치) -->
     <FrameLayout
         android:id="@+id/ad_overlay"

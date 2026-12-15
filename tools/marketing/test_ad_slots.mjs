@@ -73,7 +73,13 @@ const renderTop10 = (n) => `(function(){ ${MK} ${READ} allTrash=Array.from({leng
 }
 
 // 앱 시뮬레이션
-await ev(`window.AndroidBridge = { syncAdSlots: function(id){ window.__syncedId = id; } }; true`);
+await ev(`window.__adEvents = []; window.AndroidBridge = {
+  syncAdSlots: function(id){ window.__syncedId = id; window.__adEvents.push('sync:' + id); },
+  showFeedAd: function(){ window.__adEvents.push('showFeed'); },
+  hideFeedAd: function(){ window.__adEvents.push('hideFeed'); },
+  showModalAd: function(){ window.__adEvents.push('showModal'); },
+  hideModalAd: function(){ window.__adEvents.push('hideModal'); }
+}; true`);
 
 // ── 공개 피드: 5개마다 반복 ──
 {
@@ -114,6 +120,30 @@ await ev(`window.AndroidBridge = { syncAdSlots: function(id){ window.__syncedId 
 
 const synced = await ev(`window.__syncedId || null`);
 check('syncAdSlots 콜백 호출', synced === 'feed-list' || synced === 'top10-list', { synced });
+
+// 네이티브 표시/숨김 브리지 호출: feed·top10은 show, mountain은 hide
+const visibility = await ev(`(function(){
+  window.__adEvents = [];
+  showSection('feed');
+  var feed = window.__adEvents.slice();
+  window.__adEvents = [];
+  showSection('top10');
+  var top10 = window.__adEvents.slice();
+  window.__adEvents = [];
+  showSection('mountain');
+  var mountain = window.__adEvents.slice();
+  window.__adEvents = [];
+  openDumpModal();
+  var modalOpen = window.__adEvents.slice();
+  window.__adEvents = [];
+  closeDumpModal();
+  var modalClose = window.__adEvents.slice();
+  return { feed, top10, mountain, modalOpen, modalClose };
+})()`);
+check('feed → sync + showFeedAd', visibility.feed.includes('sync:feed-list') && visibility.feed.includes('showFeed') && !visibility.feed.includes('hideFeed'), visibility.feed);
+check('top10 → sync + showFeedAd (hide 아님)', visibility.top10.includes('sync:top10-list') && visibility.top10.includes('showFeed') && !visibility.top10.includes('hideFeed'), visibility.top10);
+check('mountain → hideFeedAd', visibility.mountain.includes('hideFeed'), visibility.mountain);
+check('모달 열기/닫기 → showModalAd/hideModalAd', visibility.modalOpen.includes('showModal') && visibility.modalClose.includes('hideModal'), { open: visibility.modalOpen, close: visibility.modalClose });
 
 await cdp('Target.closeTarget', { targetId });
 chrome.kill();

@@ -130,10 +130,11 @@ function showSection(id) {
     }
   }
 
-  // 공개 피드 탐색 중에만 네이티브 광고 카드 표시 (앱)
+  // 공개 피드 / TOP10에서는 웹 슬롯에 맞춘 인라인 광고만 표시 (앱)
+  // 그 외 화면에서는 남아 있는 광고 오버레이를 정리한다.
   try {
     if (window.AndroidBridge) {
-      if (id === 'feed' && AndroidBridge.showFeedAd) AndroidBridge.showFeedAd();
+      if ((id === 'feed' || id === 'top10') && AndroidBridge.showFeedAd) AndroidBridge.showFeedAd();
       else if (AndroidBridge.hideFeedAd) AndroidBridge.hideFeedAd();
     }
   } catch (e) {}
