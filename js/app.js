@@ -140,18 +140,43 @@ function showSection(id) {
   } catch (e) {}
 }
 
+// 글쓰기 모달 안 배너: 폼 안에 확보된 슬롯 위치로만 동기화한다.
+// 모달 자체 스크롤은 WebView 스크롤과 다르므로 별도로 따라간다.
+let dumpModalAdFrame = 0;
+function handleDumpModalScroll() {
+  const modal = document.getElementById('dump-modal');
+  if (!modal || !modal.classList.contains('active')) return;
+  if (dumpModalAdFrame) return;
+  dumpModalAdFrame = requestAnimationFrame(() => {
+    dumpModalAdFrame = 0;
+    syncAdSlots(modal);
+  });
+}
+
 function openDumpModal() {
   document.getElementById('dump-modal').classList.add('active');
   document.getElementById('dump-btn').classList.remove('loading');
   document.getElementById('ai-response').style.display = 'none';
   document.body.style.overflow = 'hidden';
+  const adSlot = document.getElementById('dump-modal-ad-slot');
+  const canShowInlineAd = !!(window.AndroidBridge && typeof AndroidBridge.syncAdSlots === 'function');
+  if (adSlot) adSlot.hidden = !canShowInlineAd;
   try { if (window.AndroidBridge && AndroidBridge.showModalAd) AndroidBridge.showModalAd(); } catch (e) {}
+  // 모달 열림 애니메이션(0.3s)이 끝난 최종 좌표로 배너를 맞춘다.
+  if (canShowInlineAd) {
+    setTimeout(() => {
+      const modal = document.getElementById('dump-modal');
+      if (modal && modal.classList.contains('active')) syncAdSlots(modal);
+    }, 350);
+  }
 }
 
 function closeDumpModal() {
   document.getElementById('dump-modal').classList.remove('active');
   document.body.style.overflow = '';
   try { if (window.AndroidBridge && AndroidBridge.hideModalAd) AndroidBridge.hideModalAd(); } catch (e) {}
+  const adSlot = document.getElementById('dump-modal-ad-slot');
+  if (adSlot) adSlot.hidden = true;
   resetForm();
 
   if (pendingDumpData) {

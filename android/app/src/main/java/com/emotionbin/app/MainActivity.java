@@ -46,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
     private FrameLayout adOverlay;
     private final List<AdView> inlineAds = new ArrayList<>();
     private String lastAdContainerId = null;
+    private String adContainerBeforeModal = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -146,14 +147,15 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // 글쓰기 모달: 화면을 덮는 300x250 광고를 쓰지 않는다.
-        // 하단 배너는 LinearLayout 안에서 자체 높이를 차지하므로 UI를 가리지 않는다.
-        // 모달 위에 남아 있을 수 있는 피드 인라인 광고도 잠시 숨긴다.
+        // 글쓰기 모달: 화면을 덮는 300x250 광고는 쓰지 않고,
+        // 폼 안에 확보한 #dump-modal-ad-slot 에 배너를 맞춘다.
+        // 하단 배너도 그대로 유지되므로 기본 배너 + 모달 배너가 공존한다.
         @JavascriptInterface
         public void showModalAd() {
             runOnUiThread(() -> {
                 try {
-                    if (adOverlay != null) adOverlay.setVisibility(View.GONE);
+                    if (!"dump-modal".equals(lastAdContainerId)) adContainerBeforeModal = lastAdContainerId;
+                    if (adOverlay != null) adOverlay.setVisibility(View.VISIBLE);
                     if (adView != null) adView.setVisibility(View.VISIBLE);
                 } catch (Throwable t) { }
             });
@@ -164,10 +166,15 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 try {
                     if (adView != null) adView.setVisibility(View.VISIBLE);
-                    if (adOverlay != null && lastAdContainerId != null) {
+                    clearInlineAds();
+                    if (adOverlay != null && adContainerBeforeModal != null) {
                         adOverlay.setVisibility(View.VISIBLE);
-                        repositionInlineAds(lastAdContainerId);
+                        repositionInlineAds(adContainerBeforeModal);
+                    } else if (adOverlay != null) {
+                        lastAdContainerId = null;
+                        adOverlay.setVisibility(View.GONE);
                     }
+                    adContainerBeforeModal = null;
                 } catch (Throwable t) { }
             });
         }
@@ -267,8 +274,8 @@ public class MainActivity extends AppCompatActivity {
             int wvHeight = webView.getHeight();
             int wvWidth = webView.getWidth();
 
-            clearInlineAds();
-
+            // {left, top, width} — 화면에 실제로 보이는 슬롯만 모은다.
+            List<int[]> visibleSlots = new ArrayList<>();
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
@@ -277,27 +284,43 @@ public class MainActivity extends AppCompatActivity {
                 double w = o.optDouble("w", wvWidth);
                 double h = o.optDouble("h", 48);
 
-                // rect 는 viewport 기준(CSS px*dpr)이므로 webView 화면좌표와 결합
-                int left = wvLeft + (int) Math.round(x) - ovLoc[0];
-                int top = wvTop + (int) Math.round(y) - ovLoc[1];
-                int width = Math.max(1, (int) Math.round(w));
-
-                // 화면 밖으로 벗어난 슬롯은 건너뜀 (겹침 방지)
                 int slotScreenTop = wvTop + (int) Math.round(y);
                 int slotScreenBottom = slotScreenTop + Math.max(1, (int) Math.round(h));
                 if (slotScreenBottom < wvTop || slotScreenTop > wvTop + wvHeight) continue;
 
+                int left = wvLeft + (int) Math.round(x) - ovLoc[0];
+                int top = wvTop + (int) Math.round(y) - ovLoc[1];
+                int width = Math.max(1, (int) Math.round(w));
+                visibleSlots.add(new int[]{left, top, width});
+            }
+
+            // 스크롤할 때마다 광고를 지우고 다시 로드하면 깜빡이고 요청도 낭비된다.
+            // 슬롯 수가 같으면 기존 AdView의 좌표만 갱신한다.
+            if (inlineAds.size() == visibleSlots.size()) {
+                for (int i = 0; i < visibleSlots.size(); i++) {
+                    int[] slot = visibleSlots.get(i);
+                    AdView ad = inlineAds.get(i);
+                    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) ad.getLayoutParams();
+                    lp.width = slot[2];
+                    ad.setLayoutParams(lp);
+                    ad.setTranslationX(slot[0]);
+                    ad.setTranslationY(slot[1]);
+                }
+                return;
+            }
+
+            clearInlineAds();
+            for (int[] slot : visibleSlots) {
                 AdView ad = new AdView(this);
                 ad.setAdSize(AdSize.BANNER);
                 ad.setAdUnitId(INLINE_AD_UNIT_ID);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.WRAP_CONTENT);
-                // 배너 폭을 슬롯 폭으로 맞춤
-                lp.width = width;
+                lp.width = slot[2];
                 ad.setLayoutParams(lp);
-                ad.setTranslationX(left);
-                ad.setTranslationY(top);
+                ad.setTranslationX(slot[0]);
+                ad.setTranslationY(slot[1]);
                 try { ad.loadAd(new AdRequest.Builder().build()); } catch (Throwable t) { }
                 adOverlay.addView(ad);
                 inlineAds.add(ad);

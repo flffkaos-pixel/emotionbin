@@ -6,8 +6,8 @@ android {
         applicationId 'com.emotionbin.app'
         minSdk 24
         targetSdk 36
-        versionCode 23
-        versionName '1.2.7'
+        versionCode 24
+        versionName '1.2.8'
     }
     compileOptions {
         // 필수: ads SDK 25가 java.time 사용 — API 26 미만(Android 7) 크래시 방지

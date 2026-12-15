@@ -1864,6 +1864,12 @@ body {
   background: transparent;
 }
 /* 비앱(웹)에서는 슬롯 자체가 삽입되지 않음; 앱에서는 네이티브 배너가 채움 */
+.ad-slot[hidden] { display: none !important; }
+.modal-ad-slot {
+  flex-shrink: 0;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
 
 /* ===== Google Play 리뷰 요청 ===== */
 .review-prompt {

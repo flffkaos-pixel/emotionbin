@@ -145,6 +145,31 @@ check('top10 → sync + showFeedAd (hide 아님)', visibility.top10.includes('sy
 check('mountain → hideFeedAd', visibility.mountain.includes('hideFeed'), visibility.mountain);
 check('모달 열기/닫기 → showModalAd/hideModalAd', visibility.modalOpen.includes('showModal') && visibility.modalClose.includes('hideModal'), { open: visibility.modalOpen, close: visibility.modalClose });
 
+// 글쓰기 모달 내부 배너: 버튼 앞에 자리 확보 + 최종 좌표 동기화 + 닫으면 숨김
+await ev(`window.__adEvents = []; openDumpModal(); true`);
+await sleep(500);
+const modalAd = await ev(`(function(){
+  var slot = document.getElementById('dump-modal-ad-slot');
+  return {
+    hidden: slot.hidden,
+    height: slot.getBoundingClientRect().height,
+    next: slot.nextElementSibling ? slot.nextElementSibling.id : null,
+    events: window.__adEvents.slice()
+  };
+})()`);
+check('모달 내부 배너 슬롯 표시 + 56px', modalAd.hidden === false && modalAd.height === 56, modalAd);
+check('모달 배너가 버리기 버튼 바로 앞', modalAd.next === 'dump-btn', { next: modalAd.next });
+check('모달 열림 후 dump-modal 좌표 동기화', modalAd.events.includes('showModal') && modalAd.events.includes('sync:dump-modal'), modalAd.events);
+
+await ev(`window.__adEvents = []; handleDumpModalScroll(); true`);
+await sleep(100);
+const modalScroll = await ev(`window.__adEvents.slice()`);
+check('모달 내부 스크롤도 광고 좌표 동기화', modalScroll.includes('sync:dump-modal'), modalScroll);
+
+await ev(`window.__adEvents = []; closeDumpModal(); true`);
+const modalClosed = await ev(`(function(){ return { hidden: document.getElementById('dump-modal-ad-slot').hidden, events: window.__adEvents.slice() }; })()`);
+check('모달 닫기 → 배너 슬롯 숨김 + hideModalAd', modalClosed.hidden === true && modalClosed.events.includes('hideModal'), modalClosed);
+
 await cdp('Target.closeTarget', { targetId });
 chrome.kill();
 try { rmSync(PROFILE, { recursive: true, force: true, maxRetries: 3 }); } catch (e) { }
